@@ -1,0 +1,33 @@
+name: BizPilot AI CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore & Build
+        run: dotnet build BizPilotAI.slnx --configuration Release
+      - name: Run Unit, Architecture & Integration Tests
+        run: dotnet test BizPilotAI.slnx --configuration Release --no-build
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install & Build Angular 20
+        working-directory: frontend/bizpilot-ai-web
+        run: |
+          npm ci
+          npm run build

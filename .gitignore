@@ -1,0 +1,23 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+.vs/
+TestResults/
+
+# Node / Angular
+node_modules/
+frontend/bizpilot-ai-web/dist/
+frontend/bizpilot-ai-web/.angular/
+
+# Env & secrets
+.env
+*.local.json
+appsettings.Local.json
+
+# Logs & uploads
+logs/
+uploads/
+*.log

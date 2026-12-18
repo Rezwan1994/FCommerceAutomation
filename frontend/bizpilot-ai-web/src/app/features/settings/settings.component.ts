@@ -1,0 +1,137 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ApiService } from '../../core/services/api.service';
+import { AuthService } from '../../core/auth/auth.service';
+import { ConnectedChannel } from '../../core/models/api.models';
+
+@Component({
+  selector: 'app-settings',
+  standalone: true,
+  imports: [FormsModule, DatePipe],
+  template: `
+    <div class="p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Workspace Settings & Meta Integrations</h1>
+        <p class="text-sm text-slate-500">Connect Facebook Pages securely (AES-256-GCM encrypted tokens, never exposed to frontend)</p>
+      </div>
+
+      <!-- Facebook Page Connections -->
+      <div class="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-slate-900">Connected Facebook Pages</h2>
+            <p class="text-xs text-slate-500">Webhook endpoint: <code class="bg-slate-100 px-1.5 py-0.5 rounded">/api/v1/webhooks/meta/messenger</code></p>
+          </div>
+          <button (click)="startMetaOAuth()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+            Connect via Meta OAuth
+          </button>
+        </div>
+
+        <div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+          @for (ch of channels(); track ch.id) {
+            <div class="p-4 flex items-center justify-between bg-white">
+              <div>
+                <div class="font-semibold text-sm text-slate-900">{{ ch.accountName }}</div>
+                <div class="text-xs text-slate-500 font-mono">
+                  Page ID: {{ ch.externalAccountId }} · Webhook: {{ ch.webhookSubscribed ? 'Subscribed' : 'Not Subscribed' }} · Connected {{ ch.connectedAt | date:'mediumDate' }}
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                  [class]="ch.connectionStatus === 'Connected' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'">
+                  {{ ch.connectionStatus }}
+                </span>
+                @if (ch.connectionStatus === 'Connected') {
+                  <button (click)="disconnect(ch.id)" class="text-xs text-rose-600 hover:underline cursor-pointer">Disconnect</button>
+                }
+              </div>
+            </div>
+          } @empty {
+            <div class="p-6 text-center text-sm text-slate-400">No Facebook Pages connected yet.</div>
+          }
+        </div>
+
+        <!-- Direct Page Token Connect (for dev/staging setup) -->
+        <div class="pt-4 border-t border-slate-200 space-y-3">
+          <div class="text-xs font-bold uppercase text-slate-500">Connect Page Manually (Dev / Sandbox Token)</div>
+          @if (error()) {
+            <div class="text-xs text-rose-700 bg-rose-50 p-2 rounded">{{ error() }}</div>
+          }
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input [(ngModel)]="pageForm.externalPageId" placeholder="Facebook Page ID" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <input [(ngModel)]="pageForm.pageName" placeholder="Page Display Name" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <input [(ngModel)]="pageForm.accessToken" type="password" placeholder="Page Access Token (or DEMO_TOKEN)" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <button (click)="connectManual()" class="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 cursor-pointer">
+              + Connect Page
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workspace Profile -->
+      @if (auth.activeWorkspace(); as ws) {
+        <div class="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+          <h2 class="font-bold text-slate-900">Workspace Configuration</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+            <div>
+              <div class="text-xs text-slate-500">Workspace Name</div>
+              <div class="font-semibold text-slate-900 mt-0.5">{{ ws.name }}</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">Currency & Timezone</div>
+              <div class="font-semibold text-slate-900 mt-0.5">{{ ws.currency }} · {{ ws.timeZone }}</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">Your Role</div>
+              <div class="font-semibold text-emerald-700 mt-0.5">{{ ws.role }}</div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  `
+})
+export class SettingsComponent implements OnInit {
+  private readonly api = inject(ApiService);
+  readonly auth = inject(AuthService);
+
+  channels = signal<ConnectedChannel[]>([]);
+  error = signal<string | null>(null);
+  pageForm = { externalPageId: '', pageName: '', accessToken: '' };
+
+  ngOnInit(): void {
+    this.loadChannels();
+  }
+
+  loadChannels() {
+    this.api.getChannels().subscribe((list) => this.channels.set(list));
+  }
+
+  startMetaOAuth() {
+    this.api.getMetaConnectUrl().subscribe((res) => {
+      window.open(res.authorizationUrl, '_blank');
+    });
+  }
+
+  connectManual() {
+    this.error.set(null);
+    if (!this.pageForm.externalPageId.trim() || !this.pageForm.pageName.trim() || !this.pageForm.accessToken.trim()) return;
+    this.api.connectMetaPage({
+      externalPageId: this.pageForm.externalPageId,
+      pageName: this.pageForm.pageName,
+      accessToken: this.pageForm.accessToken,
+      subscribeWebhook: true
+    }).subscribe({
+      next: () => {
+        this.pageForm = { externalPageId: '', pageName: '', accessToken: '' };
+        this.loadChannels();
+      },
+      error: (err) => this.error.set(err?.error?.message ?? 'Failed to connect page.')
+    });
+  }
+
+  disconnect(id: string) {
+    this.api.disconnectChannel(id).subscribe(() => this.loadChannels());
+  }
+}

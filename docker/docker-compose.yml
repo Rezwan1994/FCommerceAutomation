@@ -1,0 +1,93 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: bizpilot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bizpilot_ai
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/01-init-extensions.sql:/docker-entrypoint-initdb.d/01-init-extensions.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d bizpilot_ai"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: bizpilot-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    container_name: bizpilot-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=bizpilot_ai;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+      Jwt__SecretKey: ${Jwt__SecretKey:-BizPilotAI_Docker_Secret_Key_Replace_In_Production_2026!}
+      Security__TokenEncryptionKey: ${Security__TokenEncryptionKey:-Qm90UGlsb3RBSV8zMkJ5dGVfRW5jcnlwdGlvbl9LZXk=}
+      AzureOpenAI__Endpoint: ${AzureOpenAI__Endpoint:-https://YOUR-RESOURCE-NAME.openai.azure.com/}
+      AzureOpenAI__ApiKey: ${AzureOpenAI__ApiKey:-YOUR_AZURE_OPENAI_API_KEY}
+      AzureOpenAI__ChatDeployment: ${AzureOpenAI__ChatDeployment:-gpt-5-mini}
+      AzureOpenAI__ApiVersion: ${AzureOpenAI__ApiVersion:-2025-01-01-preview}
+      AzureOpenAI__UseMockWhenUnconfigured: ${AzureOpenAI__UseMockWhenUnconfigured:-false}
+      Meta__AppId: ${Meta__AppId:-}
+      Meta__AppSecret: ${Meta__AppSecret:-}
+      Meta__WebhookVerifyToken: ${Meta__WebhookVerifyToken:-bizpilot_meta_verify_token_change_me}
+      Meta__OAuthRedirectUri: ${Meta__OAuthRedirectUri:-http://localhost:5080/api/v1/integrations/meta/callback}
+      App__FrontendUrl: ${App__FrontendUrl:-http://localhost:4200}
+      BackgroundWorkers__Enabled: "true"
+    volumes:
+      - uploads_data:/app/wwwroot/uploads
+    ports:
+      - "5080:8080"
+
+  worker:
+    profiles: ["scaled"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.worker
+    container_name: bizpilot-worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_started
+    environment:
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=bizpilot_ai;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}
+      Security__TokenEncryptionKey: ${Security__TokenEncryptionKey:-Qm90UGlsb3RBSV8zMkJ5dGVfRW5jcnlwdGlvbl9LZXk=}
+      AzureOpenAI__Endpoint: ${AzureOpenAI__Endpoint:-https://YOUR-RESOURCE-NAME.openai.azure.com/}
+      AzureOpenAI__ApiKey: ${AzureOpenAI__ApiKey:-YOUR_AZURE_OPENAI_API_KEY}
+      AzureOpenAI__ChatDeployment: ${AzureOpenAI__ChatDeployment:-gpt-5-mini}
+      AzureOpenAI__ApiVersion: ${AzureOpenAI__ApiVersion:-2025-01-01-preview}
+      Meta__AppId: ${Meta__AppId:-}
+      Meta__AppSecret: ${Meta__AppSecret:-}
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.web
+    container_name: bizpilot-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "4200:80"
+
+volumes:
+  pgdata:
+  uploads_data:

@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BizPilotAI.Api/BizPilotAI.Api.csproj" />
+    <Project Path="src/BizPilotAI.Application/BizPilotAI.Application.csproj" />
+    <Project Path="src/BizPilotAI.Contracts/BizPilotAI.Contracts.csproj" />
+    <Project Path="src/BizPilotAI.Domain/BizPilotAI.Domain.csproj" />
+    <Project Path="src/BizPilotAI.Infrastructure/BizPilotAI.Infrastructure.csproj" />
+    <Project Path="src/BizPilotAI.Worker/BizPilotAI.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BizPilotAI.ArchitectureTests/BizPilotAI.ArchitectureTests.csproj" />
+    <Project Path="tests/BizPilotAI.IntegrationTests/BizPilotAI.IntegrationTests.csproj" />
+    <Project Path="tests/BizPilotAI.UnitTests/BizPilotAI.UnitTests.csproj" />
+  </Folder>
+</Solution>
