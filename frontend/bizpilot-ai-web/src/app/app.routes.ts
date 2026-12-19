@@ -12,15 +12,16 @@ import { MarketingStudioComponent } from './features/marketing-studio/marketing-
 import { ContentCalendarComponent } from './features/content-calendar/content-calendar.component';
 import { TeamComponent } from './features/team/team.component';
 import { SettingsComponent } from './features/settings/settings.component';
+import { LandingComponent } from './features/landing/landing.component';
 
 export const routes: Routes = [
+  { path: '', pathMatch: 'full', component: LandingComponent },
   { path: 'login', component: LoginComponent },
   {
     path: '',
     component: ShellComponent,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'dashboard', component: DashboardComponent },
       { path: 'inbox', component: InboxComponent },
       { path: 'ai-agents', component: AiAgentsComponent },
