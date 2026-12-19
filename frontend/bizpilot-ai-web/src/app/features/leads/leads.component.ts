@@ -9,32 +9,32 @@ import { Lead, Product } from '../../core/models/api.models';
   standalone: true,
   imports: [FormsModule, DatePipe],
   template: `
-    <div class="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
-      <div class="flex items-center justify-between">
+    <div class="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 class="text-2xl font-bold text-slate-900">Leads CRM</h1>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Leads CRM</h1>
           <p class="text-sm text-slate-500">Track prospective F-commerce buyers captured from Messenger and AI conversations</p>
         </div>
-        <button (click)="showModal.set(true)" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">
+        <button (click)="showModal.set(true)" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white text-sm font-semibold shadow-xs cursor-pointer">
           + New Lead
         </button>
       </div>
 
-      <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-xs">
-        <table class="w-full text-sm text-left">
+      <div class="bg-white rounded-2xl border border-slate-200/80 overflow-x-auto shadow-xs">
+        <table class="w-full min-w-[680px] text-sm text-left">
           <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
             <tr>
-              <th class="px-5 py-3">Customer</th>
-              <th class="px-5 py-3">Phone (BD)</th>
-              <th class="px-5 py-3">Interested Product</th>
-              <th class="px-5 py-3">Source</th>
-              <th class="px-5 py-3">Status</th>
-              <th class="px-5 py-3">Created</th>
+              <th class="px-5 py-3.5">Customer</th>
+              <th class="px-5 py-3.5">Phone (BD)</th>
+              <th class="px-5 py-3.5">Interested Product</th>
+              <th class="px-5 py-3.5">Source</th>
+              <th class="px-5 py-3.5">Status</th>
+              <th class="px-5 py-3.5">Created</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200">
             @for (l of leads(); track l.id) {
-              <tr class="hover:bg-slate-50">
+              <tr class="hover:bg-slate-50/70">
                 <td class="px-5 py-3.5">
                   <div class="font-semibold text-slate-900">{{ l.customerName }}</div>
                   @if (l.notes) { <div class="text-xs text-slate-500">{{ l.notes }}</div> }
@@ -63,23 +63,23 @@ import { Lead, Product } from '../../core/models/api.models';
     </div>
 
     @if (showModal()) {
-      <div class="fixed inset-0 bg-slate-950/50 flex items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
           <h2 class="font-bold text-slate-900">Create Sales Lead</h2>
           <div class="space-y-3">
-            <input [(ngModel)]="form.customerName" placeholder="Customer Name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            <input [(ngModel)]="form.phoneNumber" placeholder="BD Mobile (e.g. 01712345678)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            <select [(ngModel)]="form.interestedProductId" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <input [(ngModel)]="form.customerName" placeholder="Customer Name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+            <input [(ngModel)]="form.phoneNumber" placeholder="BD Mobile (e.g. 01712345678)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+            <select [(ngModel)]="form.interestedProductId" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
               <option value="">Select Interested Product (Optional)</option>
               @for (p of products(); track p.id) {
                 <option [value]="p.id">{{ p.name }} (৳{{ p.price }})</option>
               }
             </select>
-            <textarea [(ngModel)]="form.notes" rows="2" placeholder="Notes..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
+            <textarea [(ngModel)]="form.notes" rows="2" placeholder="Notes..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
           </div>
           <div class="flex justify-end gap-2">
             <button (click)="showModal.set(false)" class="px-4 py-2 text-sm text-slate-600 cursor-pointer">Cancel</button>
-            <button (click)="create()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold cursor-pointer">Save Lead</button>
+            <button (click)="create()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 text-white text-sm font-semibold cursor-pointer">Save Lead</button>
           </div>
         </div>
       </div>

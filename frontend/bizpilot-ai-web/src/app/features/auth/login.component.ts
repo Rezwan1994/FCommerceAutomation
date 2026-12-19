@@ -8,38 +8,38 @@ import { AuthService } from '../../core/auth/auth.service';
   standalone: true,
   imports: [FormsModule],
   template: `
-    <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 px-4 py-10">
-      <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-        <div class="bg-slate-900 px-8 py-6 text-white">
+    <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#071126] via-[#0B1938] to-[#0E2A5C] px-4 py-8 sm:py-12">
+      <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200/80 overflow-hidden">
+        <div class="bg-gradient-to-r from-[#0B1938] to-[#132C63] px-6 sm:px-8 py-6 text-white">
           <div class="flex items-center gap-3">
-            <img src="qareebai-logo.jpg" alt="QareebAI" class="h-11 w-11 rounded-xl object-cover bg-white p-0.5 shrink-0" />
+            <img src="qareebai-logo.jpg" alt="QareebAI" class="h-11 w-11 rounded-xl object-cover bg-white p-0.5 shrink-0 shadow-sm" />
             <div>
               <h1 class="text-xl font-bold tracking-tight">QareebAI</h1>
-              <p class="text-xs text-emerald-300">F-Commerce Automation</p>
+              <p class="text-xs text-cyan-300 font-medium">F-Commerce Automation</p>
             </div>
           </div>
         </div>
 
-        <div class="p-8">
+        <div class="p-6 sm:p-8">
           <div class="flex rounded-xl bg-slate-100 p-1 mb-6">
             <button
               type="button"
               (click)="mode.set('login')"
               class="flex-1 py-2 text-sm font-semibold rounded-lg transition-all cursor-pointer"
-              [class]="mode() === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'">
+              [class]="mode() === 'login' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'">
               Sign In
             </button>
             <button
               type="button"
               (click)="mode.set('register')"
               class="flex-1 py-2 text-sm font-semibold rounded-lg transition-all cursor-pointer"
-              [class]="mode() === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'">
+              [class]="mode() === 'register' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'">
               Create Workspace
             </button>
           </div>
 
           @if (error()) {
-            <div class="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+            <div class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">
               {{ error() }}
             </div>
           }
@@ -49,31 +49,31 @@ import { AuthService } from '../../core/auth/auth.service';
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
                 <input [(ngModel)]="fullName" name="fullName" required placeholder="e.g. Rafiqul Islam"
-                  class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Business / Page Name</label>
                 <input [(ngModel)]="workspaceName" name="workspaceName" required placeholder="e.g. Dhaka Fashion Hub"
-                  class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
               </div>
             }
 
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
               <input [(ngModel)]="email" name="email" type="email" required placeholder="owner@bizpilot.ai"
-                class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
               <input [(ngModel)]="password" name="password" type="password" required placeholder="••••••••"
-                class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" />
             </div>
 
             <button
               type="submit"
               [disabled]="loading()"
-              class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-colors disabled:opacity-60 cursor-pointer">
+              class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold text-sm shadow-sm transition-all disabled:opacity-60 cursor-pointer">
               {{ loading() ? 'Please wait...' : (mode() === 'login' ? 'Sign In to Workspace' : 'Launch My AI Workspace') }}
             </button>
           </form>
@@ -84,7 +84,7 @@ import { AuthService } from '../../core/auth/auth.service';
               <button
                 type="button"
                 (click)="fillDemo()"
-                class="w-full py-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors cursor-pointer">
+                class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors cursor-pointer">
                 Use Demo Owner (owner&#64;bizpilot.ai / Demo&#64;12345)
               </button>
             </div>

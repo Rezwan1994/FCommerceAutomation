@@ -9,66 +9,68 @@ import { WorkspaceMember } from '../../core/models/api.models';
   standalone: true,
   imports: [FormsModule, DatePipe],
   template: `
-    <div class="p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
+    <div class="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Team & Role-Based Access Control (RBAC)</h1>
-        <p class="text-sm text-slate-500">Invite Sales Agents, Support Agents, Business Admins, and Marketing Managers</p>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Team & Role-Based Access Control (RBAC)</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Invite Sales Agents, Support Agents, Business Admins, and Marketing Managers</p>
       </div>
 
       <!-- Invite Form -->
-      <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 space-y-3">
         <h2 class="font-bold text-slate-900 text-sm">Invite Team Member</h2>
         @if (error()) {
-          <div class="text-xs text-rose-700 bg-rose-50 p-2.5 rounded-lg">{{ error() }}</div>
+          <div class="text-xs text-rose-700 bg-rose-50 border border-rose-200 p-2.5 rounded-xl">{{ error() }}</div>
         }
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <input [(ngModel)]="invite.fullName" placeholder="Full Name" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-          <input [(ngModel)]="invite.email" type="email" placeholder="agent@company.bd" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-          <select [(ngModel)]="invite.roleName" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input [(ngModel)]="invite.fullName" placeholder="Full Name" class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          <input [(ngModel)]="invite.email" type="email" placeholder="agent@company.bd" class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+          <select [(ngModel)]="invite.roleName" class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
             @for (r of roles; track r) {
               <option [value]="r">{{ r }}</option>
             }
           </select>
-          <button (click)="inviteMember()" class="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 cursor-pointer">
+          <button (click)="inviteMember()" class="rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white text-sm font-semibold px-4 py-2 shadow-xs cursor-pointer transition">
             + Invite Member
           </button>
         </div>
       </div>
 
       <!-- Members Table -->
-      <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
-        <table class="w-full text-sm text-left">
-          <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
-            <tr>
-              <th class="px-5 py-3">Member</th>
-              <th class="px-5 py-3">Role</th>
-              <th class="px-5 py-3">Status</th>
-              <th class="px-5 py-3">Joined</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-200">
-            @for (m of members(); track m.memberId) {
+      <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[600px] text-sm text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
               <tr>
-                <td class="px-5 py-3.5">
-                  <div class="font-semibold text-slate-900">{{ m.fullName }}</div>
-                  <div class="text-xs text-slate-500">{{ m.email }}</div>
-                </td>
-                <td class="px-5 py-3.5">
-                  <select [ngModel]="m.roleName" (ngModelChange)="changeRole(m.memberId, $event)"
-                    class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold bg-white">
-                    @for (r of roles; track r) {
-                      <option [value]="r">{{ r }}</option>
-                    }
-                  </select>
-                </td>
-                <td class="px-5 py-3.5">
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">{{ m.status }}</span>
-                </td>
-                <td class="px-5 py-3.5 text-xs text-slate-500">{{ m.joinedAt | date:'mediumDate' }}</td>
+                <th class="px-5 py-3.5">Member</th>
+                <th class="px-5 py-3.5">Role</th>
+                <th class="px-5 py-3.5">Status</th>
+                <th class="px-5 py-3.5">Joined</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              @for (m of members(); track m.memberId) {
+                <tr class="hover:bg-slate-50/70 transition">
+                  <td class="px-5 py-3.5">
+                    <div class="font-semibold text-slate-900">{{ m.fullName }}</div>
+                    <div class="text-xs text-slate-500">{{ m.email }}</div>
+                  </td>
+                  <td class="px-5 py-3.5">
+                    <select [ngModel]="m.roleName" (ngModelChange)="changeRole(m.memberId, $event)"
+                      class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                      @for (r of roles; track r) {
+                        <option [value]="r">{{ r }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td class="px-5 py-3.5">
+                    <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">{{ m.status }}</span>
+                  </td>
+                  <td class="px-5 py-3.5 text-xs text-slate-500">{{ m.joinedAt | date:'mediumDate' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   `

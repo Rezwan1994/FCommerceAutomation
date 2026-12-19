@@ -11,26 +11,26 @@ import { ConnectedChannel, MetaPendingSelection } from '../../core/models/api.mo
   standalone: true,
   imports: [FormsModule, DatePipe],
   template: `
-    <div class="p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
+    <div class="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Workspace Settings & Meta Integrations</h1>
-        <p class="text-sm text-slate-500">Connect Facebook Pages securely (AES-256-GCM encrypted tokens, never exposed to frontend)</p>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Workspace Settings & Meta Integrations</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Connect Facebook Pages securely (AES-256-GCM encrypted tokens, never exposed to frontend)</p>
       </div>
 
       <!-- Facebook Page Connections -->
-      <div class="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="font-bold text-slate-900">Connected Facebook Pages</h2>
             <p class="text-xs text-slate-500">Webhook endpoint: <code class="bg-slate-100 px-1.5 py-0.5 rounded">/api/v1/webhooks/meta/messenger</code></p>
           </div>
-          <button (click)="startMetaOAuth()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+          <button (click)="startMetaOAuth()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white text-xs font-semibold shadow-xs cursor-pointer transition">
             Connect via Meta OAuth
           </button>
         </div>
 
         @if (oauthSuccess()) {
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-medium">
             {{ oauthSuccess() }}
           </div>
         }
@@ -42,16 +42,16 @@ import { ConnectedChannel, MetaPendingSelection } from '../../core/models/api.mo
 
         <div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
           @for (ch of channels(); track ch.id) {
-            <div class="p-4 flex items-center justify-between bg-white">
-              <div>
+            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+              <div class="min-w-0">
                 <div class="font-semibold text-sm text-slate-900">{{ ch.accountName }}</div>
-                <div class="text-xs text-slate-500 font-mono">
+                <div class="text-xs text-slate-500 font-mono break-all">
                   Page ID: {{ ch.externalAccountId }} · Webhook: {{ ch.webhookSubscribed ? 'Subscribed' : 'Not Subscribed' }} · Connected {{ ch.connectedAt | date:'mediumDate' }}
                 </div>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 shrink-0">
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold"
-                  [class]="ch.connectionStatus === 'Connected' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'">
+                  [class]="ch.connectionStatus === 'Connected' ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800'">
                   {{ ch.connectionStatus }}
                 </span>
                 @if (ch.connectionStatus === 'Connected') {
@@ -68,13 +68,13 @@ import { ConnectedChannel, MetaPendingSelection } from '../../core/models/api.mo
         <div class="pt-4 border-t border-slate-200 space-y-3">
           <div class="text-xs font-bold uppercase text-slate-500">Connect Page Manually (Dev / Sandbox Token)</div>
           @if (error()) {
-            <div class="text-xs text-rose-700 bg-rose-50 p-2 rounded">{{ error() }}</div>
+            <div class="text-xs text-rose-700 bg-rose-50 p-2 rounded-lg">{{ error() }}</div>
           }
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <input [(ngModel)]="pageForm.externalPageId" placeholder="Facebook Page ID" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            <input [(ngModel)]="pageForm.pageName" placeholder="Page Display Name" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            <input [(ngModel)]="pageForm.accessToken" type="password" placeholder="Page Access Token (or DEMO_TOKEN)" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-            <button (click)="connectManual()" class="rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 cursor-pointer">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input [(ngModel)]="pageForm.externalPageId" placeholder="Facebook Page ID" class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+            <input [(ngModel)]="pageForm.pageName" placeholder="Page Display Name" class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+            <input [(ngModel)]="pageForm.accessToken" type="password" placeholder="Page Access Token (or DEMO_TOKEN)" class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+            <button (click)="connectManual()" class="rounded-xl bg-[#0B1938] hover:bg-blue-900 text-white text-sm font-semibold px-4 py-2 cursor-pointer transition">
               + Connect Page
             </button>
           </div>
@@ -83,7 +83,7 @@ import { ConnectedChannel, MetaPendingSelection } from '../../core/models/api.mo
 
       <!-- Workspace Profile -->
       @if (auth.activeWorkspace(); as ws) {
-        <div class="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-4">
           <h2 class="font-bold text-slate-900">Workspace Configuration</h2>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
             <div>
@@ -96,7 +96,7 @@ import { ConnectedChannel, MetaPendingSelection } from '../../core/models/api.mo
             </div>
             <div>
               <div class="text-xs text-slate-500">Your Role</div>
-              <div class="font-semibold text-emerald-700 mt-0.5">{{ ws.role }}</div>
+              <div class="font-semibold text-blue-700 mt-0.5">{{ ws.role }}</div>
             </div>
           </div>
         </div>
@@ -105,7 +105,7 @@ import { ConnectedChannel, MetaPendingSelection } from '../../core/models/api.mo
 
     <!-- Facebook Page Selection Modal (after Meta OAuth returns multiple pages) -->
     @if (pendingSelection(); as sel) {
-      <div class="fixed inset-0 bg-slate-950/50 flex items-center justify-center p-4 z-50">
+      <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
           <div>
             <h2 class="font-bold text-slate-900 text-lg">Choose Facebook Page(s) to Connect</h2>
@@ -123,13 +123,13 @@ import { ConnectedChannel, MetaPendingSelection } from '../../core/models/api.mo
                 </div>
                 <div class="flex items-center gap-2">
                   @if (p.alreadyConnectedHere) {
-                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Connected</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-semibold">Connected</span>
                   }
                   <input
                     type="checkbox"
                     [checked]="selectedPageIds().includes(p.pageId)"
                     (change)="toggleSelectedPage(p.pageId)"
-                    class="h-4 w-4 accent-emerald-600" />
+                    class="h-4 w-4 accent-blue-600" />
                 </div>
               </label>
             }
@@ -144,7 +144,7 @@ import { ConnectedChannel, MetaPendingSelection } from '../../core/models/api.mo
             <button
               (click)="confirmPageSelection()"
               [disabled]="selecting() || selectedPageIds().length === 0"
-              class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold disabled:opacity-50 cursor-pointer">
+              class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white text-sm font-semibold disabled:opacity-50 cursor-pointer transition">
               {{ selecting() ? 'Connecting...' : 'Connect Selected (' + selectedPageIds().length + ')' }}
             </button>
           </div>
