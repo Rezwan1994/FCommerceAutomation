@@ -21,3 +21,6 @@ appsettings.Local.json
 logs/
 uploads/
 *.log
+
+# Local DB dumps
+*_backup.sql

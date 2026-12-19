@@ -1,0 +1,48 @@
+# Production Docker Compose for an existing Linux server that already runs PostgreSQL
+# (e.g. srk server where `postgres` container is already running on port 5432)
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    container_name: bizpilot-api
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=${DB_HOST:-host.docker.internal};Port=5432;Database=bizpilot_ai;Username=${DB_USER:-rezwan};Password=${DB_PASSWORD:-Rezwan1996*}
+      Jwt__SecretKey: ${Jwt__SecretKey:-BizPilotAI_Docker_Secret_Key_Replace_In_Production_2026!}
+      Security__TokenEncryptionKey: ${Security__TokenEncryptionKey:-Qm90UGlsb3RBSV8zMkJ5dGVfRW5jcnlwdGlvbl9LZXk=}
+      AzureOpenAI__Endpoint: ${AzureOpenAI__Endpoint}
+      AzureOpenAI__ApiKey: ${AzureOpenAI__ApiKey}
+      AzureOpenAI__ChatDeployment: ${AzureOpenAI__ChatDeployment:-gpt-5-mini-1}
+      AzureOpenAI__EmbeddingDeployment: ${AzureOpenAI__EmbeddingDeployment:-text-embedding-3-small}
+      AzureOpenAI__ApiVersion: ${AzureOpenAI__ApiVersion:-2025-01-01-preview}
+      AzureOpenAI__UseMockWhenUnconfigured: ${AzureOpenAI__UseMockWhenUnconfigured:-false}
+      Meta__AppId: ${Meta__AppId:-}
+      Meta__AppSecret: ${Meta__AppSecret:-}
+      Meta__WebhookVerifyToken: ${Meta__WebhookVerifyToken:-bizpilot_meta_verify_token_change_me}
+      Meta__OAuthRedirectUri: ${Meta__OAuthRedirectUri:-http://localhost:5080/api/v1/integrations/meta/callback}
+      App__FrontendUrl: ${App__FrontendUrl:-http://localhost:4200}
+      Database__SeedDemoTenant: "false"
+      BackgroundWorkers__Enabled: "true"
+    volumes:
+      - bizpilot_uploads:/app/wwwroot/uploads
+    ports:
+      - "5080:8080"
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.web
+    container_name: bizpilot-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "4200:80"
+
+volumes:
+  bizpilot_uploads:
