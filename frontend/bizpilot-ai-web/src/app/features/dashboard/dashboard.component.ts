@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/auth/auth.service';
@@ -8,7 +8,7 @@ import { AnalyticsOverview } from '../../core/models/api.models';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [DecimalPipe, RouterLink],
+  imports: [DecimalPipe, DatePipe, RouterLink],
   template: `
     <div class="p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
@@ -91,9 +91,18 @@ import { AnalyticsOverview } from '../../core/models/api.models';
             <div class="flex items-center justify-between mb-5">
               <div>
                 <h2 class="font-bold text-slate-900">Plan Allowance — {{ d.subscription.planName }} Plan</h2>
-                <p class="text-xs text-slate-500">৳{{ d.subscription.monthlyPriceBdt | number:'1.0-0' }} / month · Human inbox always stays online</p>
+                <p class="text-xs text-slate-500">
+                  ৳{{ d.subscription.monthlyPriceBdt | number:'1.0-0' }} / month
+                  @if (d.subscription.endDate) {
+                    · Expires {{ d.subscription.endDate | date:'mediumDate' }}
+                  }
+                  · Human inbox always stays online
+                </p>
               </div>
-              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">Active</span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold"
+                [class]="d.subscription.status === 'Active' ? 'bg-emerald-100 text-emerald-800' : (d.subscription.status === 'Trial' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800')">
+                {{ d.subscription.status || 'Active' }}
+              </span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">

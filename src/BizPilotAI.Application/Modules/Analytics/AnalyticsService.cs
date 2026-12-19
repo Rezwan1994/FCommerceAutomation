@@ -54,7 +54,9 @@ public sealed class AnalyticsService
             channelsUsed, sub?.SubscriptionPlan.MaxChannels ?? 1,
             membersUsed, sub?.SubscriptionPlan.MaxTeamMembers ?? 1,
             totalProducts, sub?.SubscriptionPlan.MaxProducts ?? 100,
-            monthlyAiCredits, sub?.SubscriptionPlan.MaxAiCredits ?? 500);
+            monthlyAiCredits, sub?.SubscriptionPlan.MaxAiCredits ?? 500,
+            sub?.Status.ToString() ?? "Active",
+            sub?.EndDate);
 
         return new AnalyticsOverviewDto(
             totalConversations, openConversations, aiHandled, humanHandled,

@@ -286,7 +286,9 @@ public sealed record SubscriptionUsageDto(
     int ProductsUsed,
     int MaxProducts,
     int AiCreditsUsed,
-    int MaxAiCredits);
+    int MaxAiCredits,
+    string Status = "Active",
+    DateTimeOffset? EndDate = null);
 
 public sealed record AutomationRuleDto(
     Guid Id,

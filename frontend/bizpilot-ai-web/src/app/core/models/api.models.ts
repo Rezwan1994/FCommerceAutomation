@@ -273,6 +273,8 @@ export interface SubscriptionUsage {
   maxProducts: number;
   aiCreditsUsed: number;
   maxAiCredits: number;
+  status?: string;
+  endDate?: string;
 }
 
 export interface AnalyticsOverview {
