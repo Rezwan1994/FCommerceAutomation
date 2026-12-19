@@ -297,4 +297,36 @@ public sealed record AutomationRuleDto(
     bool IsEnabled,
     DateTimeOffset CreatedAt);
 
+public sealed record SubscriptionPlanDto(
+    Guid Id,
+    string Name,
+    string Tagline,
+    decimal MonthlyPriceBdt,
+    int MaxChannels,
+    int MaxTeamMembers,
+    int MaxAiCredits,
+    int MaxProducts,
+    bool AllowMarketingStudio,
+    bool AllowContentScheduling,
+    List<string> Features,
+    bool IsPopular,
+    int DisplayOrder,
+    bool IsActive);
+
+public sealed record AdminTenantSummaryDto(
+    Guid TenantId,
+    string Name,
+    string Slug,
+    string BusinessType,
+    bool IsActive,
+    string OwnerEmail,
+    Guid? SubscriptionPlanId,
+    string PlanName,
+    string SubscriptionStatus,
+    DateTimeOffset? SubscriptionEndDate,
+    int ConnectedChannelsCount,
+    int ProductsCount,
+    int AiCreditsUsedThisMonth,
+    DateTimeOffset CreatedAt);
+
 public sealed record ApiErrorResponse(string Code, string Message, IDictionary<string, string[]>? Errors = null);

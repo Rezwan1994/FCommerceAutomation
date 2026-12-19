@@ -293,3 +293,37 @@ export interface AnalyticsOverview {
   failedPublishingJobs: number;
   subscription: SubscriptionUsage;
 }
+
+export interface SubscriptionPlanDto {
+  id: string;
+  name: string;
+  tagline: string;
+  monthlyPriceBdt: number;
+  maxChannels: number;
+  maxTeamMembers: number;
+  maxAiCredits: number;
+  maxProducts: number;
+  allowMarketingStudio: boolean;
+  allowContentScheduling: boolean;
+  features: string[];
+  isPopular: boolean;
+  displayOrder: number;
+  isActive: boolean;
+}
+
+export interface AdminTenantSummaryDto {
+  tenantId: string;
+  name: string;
+  slug: string;
+  businessType: string;
+  isActive: boolean;
+  ownerEmail: string;
+  subscriptionPlanId?: string;
+  planName: string;
+  subscriptionStatus: string;
+  subscriptionEndDate?: string;
+  connectedChannelsCount: number;
+  productsCount: number;
+  aiCreditsUsedThisMonth: number;
+  createdAt: string;
+}

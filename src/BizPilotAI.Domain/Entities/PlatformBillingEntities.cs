@@ -6,11 +6,17 @@ namespace BizPilotAI.Domain.Entities;
 public class SubscriptionPlan : BaseEntity
 {
     public string Name { get; set; } = string.Empty;
+    public string Tagline { get; set; } = string.Empty;
     public decimal MonthlyPriceBdt { get; set; }
     public int MaxChannels { get; set; }
     public int MaxTeamMembers { get; set; }
     public int MaxAiCredits { get; set; }
     public int MaxProducts { get; set; }
+    public bool AllowMarketingStudio { get; set; } = true;
+    public bool AllowContentScheduling { get; set; } = true;
+    public string FeaturesJson { get; set; } = "[]";
+    public bool IsPopular { get; set; }
+    public int DisplayOrder { get; set; }
     public bool IsActive { get; set; } = true;
 }
 

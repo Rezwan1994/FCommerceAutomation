@@ -135,4 +135,53 @@ public sealed class BizPilotApiIntegrationTests : IClassFixture<BizPilotWebAppFa
         var generated = (await genRes.Content.ReadFromJsonAsync<GeneratedMarketingContentDto>())!;
         Assert.False(string.IsNullOrWhiteSpace(generated.BanglaCaption));
     }
+
+    [Fact]
+    public async Task DynamicPricing_SuperAdmin_And_SubscriptionRestrictions_WorkEndToEnd()
+    {
+        // 1. Public plans endpoint works anonymously
+        _client.DefaultRequestHeaders.Authorization = null;
+        var publicPlans = await _client.GetFromJsonAsync<List<SubscriptionPlanDto>>("/api/v1/public/plans");
+        Assert.NotNull(publicPlans);
+        Assert.True(publicPlans.Count >= 4);
+
+        // 2. Register a normal tenant owner -> must be forbidden from /api/v1/admin/*
+        var reg = await _client.PostAsJsonAsync("/api/v1/auth/register",
+            new RegisterRequest("Normal Owner", $"norm_{Guid.NewGuid():N}@shop.bd", "Pass@1234", "Normal Shop"));
+        Assert.Equal(HttpStatusCode.OK, reg.StatusCode);
+        var normalAuth = (await reg.Content.ReadFromJsonAsync<AuthResponse>())!;
+
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", normalAuth.AccessToken);
+        var forbiddenRes = await _client.GetAsync("/api/v1/admin/plans");
+        Assert.Equal(HttpStatusCode.Forbidden, forbiddenRes.StatusCode);
+
+        // 3. Login as seeded Platform Super Admin -> can update plan price and suspend tenant
+        var adminLogin = await _client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest("owner@bizpilot.ai", "Demo@12345"));
+        Assert.Equal(HttpStatusCode.OK, adminLogin.StatusCode);
+        var adminAuth = (await adminLogin.Content.ReadFromJsonAsync<AuthResponse>())!;
+
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", adminAuth.AccessToken);
+        var starter = publicPlans.First(p => p.Name == "Starter");
+        var updatePlanRes = await _client.PutAsJsonAsync($"/api/v1/admin/plans/{starter.Id}", new UpsertSubscriptionPlanRequest(
+            starter.Name, "Updated Starter Tagline", 599m,
+            starter.MaxChannels, starter.MaxTeamMembers, starter.MaxAiCredits, starter.MaxProducts,
+            starter.AllowMarketingStudio, starter.AllowContentScheduling,
+            starter.Features, starter.IsPopular, starter.DisplayOrder, starter.IsActive));
+        Assert.Equal(HttpStatusCode.OK, updatePlanRes.StatusCode);
+
+        // Public endpoint reflects updated price immediately
+        var updatedPublic = await _client.GetFromJsonAsync<List<SubscriptionPlanDto>>("/api/v1/public/plans");
+        Assert.Equal(599m, updatedPublic!.First(p => p.Name == "Starter").MonthlyPriceBdt);
+
+        // 4. Suspend normal tenant -> normal tenant is blocked from creating products / generating marketing
+        var suspendRes = await _client.PutAsJsonAsync(
+            $"/api/v1/admin/tenants/{normalAuth.ActiveWorkspace.Id}/subscription",
+            new UpdateTenantSubscriptionRequest(starter.Id, "Suspended", null, true));
+        Assert.Equal(HttpStatusCode.OK, suspendRes.StatusCode);
+
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", normalAuth.AccessToken);
+        var blockedGen = await _client.PostAsJsonAsync("/api/v1/marketing/generate", new GenerateMarketingContentRequest(
+            "Eid Offer", null, "Sales", "Youth", "Both", "Friendly", "Facebook"));
+        Assert.Equal(HttpStatusCode.Forbidden, blockedGen.StatusCode);
+    }
 }

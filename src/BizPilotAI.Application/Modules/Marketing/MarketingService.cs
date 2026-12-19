@@ -1,5 +1,6 @@
 using System.Text.Json;
 using BizPilotAI.Application.Abstractions;
+using BizPilotAI.Application.Modules.Billing;
 using BizPilotAI.Contracts.Requests;
 using BizPilotAI.Contracts.Responses;
 using BizPilotAI.Domain.Constants;
@@ -15,12 +16,14 @@ public sealed class MarketingService
     private readonly IApplicationDbContext _db;
     private readonly ITenantContext _tenantContext;
     private readonly IAiProvider _aiProvider;
+    private readonly SubscriptionGuard _subscriptionGuard;
 
-    public MarketingService(IApplicationDbContext db, ITenantContext tenantContext, IAiProvider aiProvider)
+    public MarketingService(IApplicationDbContext db, ITenantContext tenantContext, IAiProvider aiProvider, SubscriptionGuard subscriptionGuard)
     {
         _db = db;
         _tenantContext = tenantContext;
         _aiProvider = aiProvider;
+        _subscriptionGuard = subscriptionGuard;
     }
 
     public async Task<BrandProfileDto> GetBrandProfileAsync(CancellationToken ct = default)
@@ -71,6 +74,8 @@ public sealed class MarketingService
     {
         if (!_tenantContext.HasPermission(Permissions.MarketingCreate))
             throw new ForbiddenException();
+
+        await _subscriptionGuard.EnsureActiveSubscriptionAsync(requireMarketingStudio: true, ct: ct);
 
         var brand = await _db.BrandProfiles.FirstOrDefaultAsync(ct);
         Product? product = null;

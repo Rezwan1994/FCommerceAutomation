@@ -1,7 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { ApiService } from '../../core/services/api.service';
+import { SubscriptionPlanDto } from '../../core/models/api.models';
 
 /**
  * EDIT ME: your WhatsApp number in international format without "+" or spaces.
@@ -418,15 +420,57 @@ const BN: Content = {
   </div>
   `
 })
-export class LandingComponent {
+export class LandingComponent implements OnInit {
   readonly auth = inject(AuthService);
+  private readonly api = inject(ApiService);
   readonly year = new Date().getFullYear();
 
   lang = signal<Lang>(this.detectLang());
   openFaq = signal<number | null>(0);
-  c = computed<Content>(() => (this.lang() === 'bn' ? BN : EN));
+  livePlans = signal<SubscriptionPlanDto[]>([]);
+
+  c = computed<Content>(() => {
+    const base = this.lang() === 'bn' ? BN : EN;
+    const remote = this.livePlans();
+    if (remote.length === 0) return base;
+
+    const unit = this.lang() === 'bn' ? '/ মাস' : '/ month';
+    const ctaPrefix = this.lang() === 'bn' ? 'শুরু করুন — ' : 'Choose ';
+    const minPrice = Math.min(...remote.map((p) => p.monthlyPriceBdt));
+    const priceNote = this.lang() === 'bn'
+      ? `প্ল্যান শুরু মাত্র ৳${minPrice.toLocaleString('en-US')} / মাস`
+      : `Plans start at ৳${minPrice.toLocaleString('en-US')} / month`;
+
+    return {
+      ...base,
+      hero: { ...base.hero, priceNote },
+      plans: remote.map((p) => ({
+        name: p.name,
+        price: `৳${p.monthlyPriceBdt.toLocaleString('en-US')}`,
+        unit,
+        tagline: p.tagline || p.name,
+        items: p.features?.length ? p.features : [
+          `${p.maxChannels} Facebook Page(s)`,
+          `${p.maxTeamMembers} team member(s)`,
+          `Up to ${p.maxProducts.toLocaleString('en-US')} products`,
+          `${p.maxAiCredits.toLocaleString('en-US')} AI credits / month`
+        ],
+        highlight: p.isPopular,
+        cta: `${ctaPrefix}${p.name}`
+      }))
+    };
+  });
 
   form = { name: '', phone: '', page: '', msg: '' };
+
+  ngOnInit(): void {
+    this.api.getPublicPlans().subscribe({
+      next: (plans) => {
+        if (plans && plans.length > 0) this.livePlans.set(plans);
+      },
+      error: () => { /* keep static fallback */ }
+    });
+  }
 
   toggleFaq(i: number) {
     this.openFaq.set(this.openFaq() === i ? null : i);

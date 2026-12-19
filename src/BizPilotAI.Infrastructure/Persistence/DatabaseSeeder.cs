@@ -115,12 +115,104 @@ public static class DatabaseSeeder
         if (!await db.SubscriptionPlans.AnyAsync(cancellationToken))
         {
             db.SubscriptionPlans.AddRange(
-                new SubscriptionPlan { Name = "Starter", MonthlyPriceBdt = 499m, MaxChannels = 1, MaxTeamMembers = 1, MaxAiCredits = 500, MaxProducts = 100 },
-                new SubscriptionPlan { Name = "Growth", MonthlyPriceBdt = 1499m, MaxChannels = 2, MaxTeamMembers = 3, MaxAiCredits = 2500, MaxProducts = 1000 },
-                new SubscriptionPlan { Name = "Business", MonthlyPriceBdt = 2999m, MaxChannels = 5, MaxTeamMembers = 10, MaxAiCredits = 10000, MaxProducts = 5000 },
-                new SubscriptionPlan { Name = "Agency", MonthlyPriceBdt = 5999m, MaxChannels = 20, MaxTeamMembers = 30, MaxAiCredits = 50000, MaxProducts = 25000 }
+                new SubscriptionPlan
+                {
+                    Name = "Starter",
+                    Tagline = "For new F-commerce sellers",
+                    MonthlyPriceBdt = 499m,
+                    MaxChannels = 1,
+                    MaxTeamMembers = 1,
+                    MaxAiCredits = 500,
+                    MaxProducts = 100,
+                    AllowMarketingStudio = true,
+                    AllowContentScheduling = false,
+                    IsPopular = false,
+                    DisplayOrder = 1,
+                    FeaturesJson = "[\"1 Facebook Page\",\"1 team member\",\"Up to 100 products\",\"500 AI credits / month\",\"AI inbox & human handover\"]"
+                },
+                new SubscriptionPlan
+                {
+                    Name = "Growth",
+                    Tagline = "For growing businesses",
+                    MonthlyPriceBdt = 1499m,
+                    MaxChannels = 2,
+                    MaxTeamMembers = 3,
+                    MaxAiCredits = 2500,
+                    MaxProducts = 1000,
+                    AllowMarketingStudio = true,
+                    AllowContentScheduling = true,
+                    IsPopular = true,
+                    DisplayOrder = 2,
+                    FeaturesJson = "[\"2 Facebook Pages\",\"3 team members\",\"Up to 1,000 products\",\"2,500 AI credits / month\",\"Full marketing studio & scheduling\"]"
+                },
+                new SubscriptionPlan
+                {
+                    Name = "Business",
+                    Tagline = "For established stores",
+                    MonthlyPriceBdt = 2999m,
+                    MaxChannels = 5,
+                    MaxTeamMembers = 10,
+                    MaxAiCredits = 10000,
+                    MaxProducts = 5000,
+                    AllowMarketingStudio = true,
+                    AllowContentScheduling = true,
+                    IsPopular = false,
+                    DisplayOrder = 3,
+                    FeaturesJson = "[\"5 Facebook Pages\",\"10 team members\",\"Up to 5,000 products\",\"10,000 AI credits / month\",\"Advanced analytics & priority support\"]"
+                },
+                new SubscriptionPlan
+                {
+                    Name = "Agency",
+                    Tagline = "For agencies and teams",
+                    MonthlyPriceBdt = 5999m,
+                    MaxChannels = 20,
+                    MaxTeamMembers = 30,
+                    MaxAiCredits = 50000,
+                    MaxProducts = 25000,
+                    AllowMarketingStudio = true,
+                    AllowContentScheduling = true,
+                    IsPopular = false,
+                    DisplayOrder = 4,
+                    FeaturesJson = "[\"20 Facebook Pages\",\"30 team members\",\"Up to 25,000 products\",\"50,000 AI credits / month\",\"Dedicated onboarding support\"]"
+                }
             );
             await db.SaveChangesAsync(cancellationToken);
+        }
+        else
+        {
+            // Backfill display metadata on existing plans if migrating from initial schema
+            var existingPlans = await db.SubscriptionPlans.ToListAsync(cancellationToken);
+            var changed = false;
+            foreach (var p in existingPlans.Where(x => x.FeaturesJson == "[]" || string.IsNullOrWhiteSpace(x.Tagline)))
+            {
+                changed = true;
+                switch (p.Name)
+                {
+                    case "Starter":
+                        p.Tagline = "For new F-commerce sellers";
+                        p.DisplayOrder = 1;
+                        p.AllowContentScheduling = false;
+                        p.FeaturesJson = "[\"1 Facebook Page\",\"1 team member\",\"Up to 100 products\",\"500 AI credits / month\",\"AI inbox & human handover\"]";
+                        break;
+                    case "Growth":
+                        p.Tagline = "For growing businesses";
+                        p.DisplayOrder = 2;
+                        p.IsPopular = true;
+                        p.FeaturesJson = "[\"2 Facebook Pages\",\"3 team members\",\"Up to 1,000 products\",\"2,500 AI credits / month\",\"Full marketing studio & scheduling\"]";
+                        break;
+                    case "Business":
+                        p.Tagline = "For established stores";
+                        p.DisplayOrder = 3;
+                        p.FeaturesJson = "[\"5 Facebook Pages\",\"10 team members\",\"Up to 5,000 products\",\"10,000 AI credits / month\",\"Advanced analytics & priority support\"]";
+                        break;
+                    case "Agency":
+                        p.Tagline = "For agencies and teams";
+                        p.DisplayOrder = 4;
+                        p.FeaturesJson = "[\"20 Facebook Pages\",\"30 team members\",\"Up to 25,000 products\",\"50,000 AI credits / month\",\"Dedicated onboarding support\"]";
+                        break;
+                }
+            }
+            if (changed) await db.SaveChangesAsync(cancellationToken);
         }
 
         // 4. Seed Demo Bangladesh F-Commerce Workspace
@@ -462,6 +554,42 @@ public static class DatabaseSeeder
             });
 
             await db.SaveChangesAsync(cancellationToken);
+        }
+        else
+        {
+            // Backfill display metadata on existing plans if migrating from initial schema
+            var existingPlans = await db.SubscriptionPlans.ToListAsync(cancellationToken);
+            var changed = false;
+            foreach (var p in existingPlans.Where(x => x.FeaturesJson == "[]" || string.IsNullOrWhiteSpace(x.Tagline)))
+            {
+                changed = true;
+                switch (p.Name)
+                {
+                    case "Starter":
+                        p.Tagline = "For new F-commerce sellers";
+                        p.DisplayOrder = 1;
+                        p.AllowContentScheduling = false;
+                        p.FeaturesJson = "[\"1 Facebook Page\",\"1 team member\",\"Up to 100 products\",\"500 AI credits / month\",\"AI inbox & human handover\"]";
+                        break;
+                    case "Growth":
+                        p.Tagline = "For growing businesses";
+                        p.DisplayOrder = 2;
+                        p.IsPopular = true;
+                        p.FeaturesJson = "[\"2 Facebook Pages\",\"3 team members\",\"Up to 1,000 products\",\"2,500 AI credits / month\",\"Full marketing studio & scheduling\"]";
+                        break;
+                    case "Business":
+                        p.Tagline = "For established stores";
+                        p.DisplayOrder = 3;
+                        p.FeaturesJson = "[\"5 Facebook Pages\",\"10 team members\",\"Up to 5,000 products\",\"10,000 AI credits / month\",\"Advanced analytics & priority support\"]";
+                        break;
+                    case "Agency":
+                        p.Tagline = "For agencies and teams";
+                        p.DisplayOrder = 4;
+                        p.FeaturesJson = "[\"20 Facebook Pages\",\"30 team members\",\"Up to 25,000 products\",\"50,000 AI credits / month\",\"Dedicated onboarding support\"]";
+                        break;
+                }
+            }
+            if (changed) await db.SaveChangesAsync(cancellationToken);
         }
 
         tenantContext.Clear();

@@ -154,10 +154,18 @@ public sealed class AiAgentOrchestrator
         if (agent is null)
             throw new DomainException("No enabled AI Agent found for this workspace.", "AI_AGENT_DISABLED");
 
-        // Enforce AI usage allowance (never silently exceed tenant limits; human inbox stays available)
+        // Enforce AI usage allowance & subscription status (never silently exceed tenant limits; human inbox stays available)
         var sub = await _db.TenantSubscriptions.Include(s => s.SubscriptionPlan).FirstOrDefaultAsync(ct);
         if (sub is not null)
         {
+            if (sub.Status is SubscriptionStatus.Suspended or SubscriptionStatus.Cancelled ||
+                (sub.EndDate.HasValue && sub.EndDate.Value < DateTimeOffset.UtcNow))
+            {
+                return new AiTestResponse(
+                    "ধন্যবাদ আপনার মেসেজের জন্য! আমাদের একজন প্রতিনিধি শীঘ্রই আপনাকে রিপ্লাই দেবেন।",
+                    true, [], [], _aiProvider.ProviderName, _aiProvider.ModelName, 0, 0);
+            }
+
             var monthStart = new DateTimeOffset(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1, 0, 0, 0, TimeSpan.Zero);
             var usedCredits = await _db.AiUsageLogs.CountAsync(u => u.CreatedAt >= monthStart, ct);
             if (usedCredits >= sub.SubscriptionPlan.MaxAiCredits)

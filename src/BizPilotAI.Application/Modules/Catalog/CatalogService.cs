@@ -1,4 +1,5 @@
 using BizPilotAI.Application.Abstractions;
+using BizPilotAI.Application.Modules.Billing;
 using BizPilotAI.Contracts.Requests;
 using BizPilotAI.Contracts.Responses;
 using BizPilotAI.Domain.Constants;
@@ -13,11 +14,13 @@ public sealed class CatalogService
 {
     private readonly IApplicationDbContext _db;
     private readonly ITenantContext _tenantContext;
+    private readonly SubscriptionGuard _subscriptionGuard;
 
-    public CatalogService(IApplicationDbContext db, ITenantContext tenantContext)
+    public CatalogService(IApplicationDbContext db, ITenantContext tenantContext, SubscriptionGuard subscriptionGuard)
     {
         _db = db;
         _tenantContext = tenantContext;
+        _subscriptionGuard = subscriptionGuard;
     }
 
     public async Task<List<ProductCategoryDto>> GetCategoriesAsync(CancellationToken ct = default)
@@ -103,7 +106,7 @@ public sealed class CatalogService
         if (!_tenantContext.HasPermission(Permissions.CatalogWrite))
             throw new ForbiddenException();
 
-        var sub = await _db.TenantSubscriptions.Include(s => s.SubscriptionPlan).FirstOrDefaultAsync(ct);
+        var sub = await _subscriptionGuard.EnsureActiveSubscriptionAsync(ct: ct);
         var currentProducts = await _db.Products.CountAsync(ct);
         if (sub is not null && currentProducts >= sub.SubscriptionPlan.MaxProducts)
             throw new ValidationException($"Your {sub.SubscriptionPlan.Name} plan supports up to {sub.SubscriptionPlan.MaxProducts} products.");

@@ -17,6 +17,8 @@ import {
   OrderDto,
   Product,
   ProductVariant,
+  SubscriptionPlanDto,
+  AdminTenantSummaryDto,
   WorkspaceMember,
   WorkspaceSummary
 } from '../models/api.models';
@@ -204,5 +206,25 @@ export class ApiService {
   }
   retryPost(id: string) {
     return this.http.post<ContentPost>(`${this.base}/marketing/posts/${id}/retry`, {});
+  }
+
+  // Public & Super Admin (Pricing & Tenant Restrictions)
+  getPublicPlans() {
+    return this.http.get<SubscriptionPlanDto[]>(`${this.base}/public/plans`);
+  }
+  getAdminPlans() {
+    return this.http.get<SubscriptionPlanDto[]>(`${this.base}/admin/plans`);
+  }
+  createPlan(payload: any) {
+    return this.http.post<SubscriptionPlanDto>(`${this.base}/admin/plans`, payload);
+  }
+  updatePlan(id: string, payload: any) {
+    return this.http.put<SubscriptionPlanDto>(`${this.base}/admin/plans/${id}`, payload);
+  }
+  getAdminTenants() {
+    return this.http.get<AdminTenantSummaryDto[]>(`${this.base}/admin/tenants`);
+  }
+  updateTenantSubscription(tenantId: string, payload: { subscriptionPlanId: string; status: string; extendDays?: number | null; isTenantActive: boolean }) {
+    return this.http.put<AdminTenantSummaryDto>(`${this.base}/admin/tenants/${tenantId}/subscription`, payload);
   }
 }

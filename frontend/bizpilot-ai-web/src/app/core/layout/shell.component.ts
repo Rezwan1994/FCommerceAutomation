@@ -58,6 +58,20 @@ interface NavSection {
               </div>
             </div>
           }
+          @if (auth.user()?.isPlatformSuperAdmin) {
+            <div>
+              <div class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+                Platform Admin
+              </div>
+              <a
+                routerLink="/admin"
+                routerLinkActive="bg-amber-500/20 text-amber-300 border-amber-500/40"
+                class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-amber-200 hover:bg-slate-800 hover:text-white transition-colors border border-transparent">
+                <span class="text-base leading-none">🛡️</span>
+                <span>Pricing & Tenants</span>
+              </a>
+            </div>
+          }
         </nav>
 
         <!-- Footer Status & User -->

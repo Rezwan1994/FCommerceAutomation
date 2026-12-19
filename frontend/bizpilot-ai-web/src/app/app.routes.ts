@@ -13,6 +13,7 @@ import { ContentCalendarComponent } from './features/content-calendar/content-ca
 import { TeamComponent } from './features/team/team.component';
 import { SettingsComponent } from './features/settings/settings.component';
 import { LandingComponent } from './features/landing/landing.component';
+import { PlatformAdminComponent } from './features/admin/platform-admin.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: LandingComponent },
@@ -31,7 +32,8 @@ export const routes: Routes = [
       { path: 'marketing-studio', component: MarketingStudioComponent },
       { path: 'content-calendar', component: ContentCalendarComponent },
       { path: 'team', component: TeamComponent },
-      { path: 'settings', component: SettingsComponent }
+      { path: 'settings', component: SettingsComponent },
+      { path: 'admin', component: PlatformAdminComponent }
     ]
   },
   { path: '**', redirectTo: '' }

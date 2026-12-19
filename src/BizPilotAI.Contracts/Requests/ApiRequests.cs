@@ -138,3 +138,25 @@ public sealed record ScheduleContentPostRequest(Guid ConnectedChannelId, DateTim
 
 // Automation Rules
 public sealed record CreateAutomationRuleRequest(string Name, string TriggerType, string ConditionsJson, string ActionsJson, bool IsEnabled = true);
+
+// Platform Admin (Pricing & Tenant Subscriptions)
+public sealed record UpsertSubscriptionPlanRequest(
+    string Name,
+    string Tagline,
+    decimal MonthlyPriceBdt,
+    int MaxChannels,
+    int MaxTeamMembers,
+    int MaxAiCredits,
+    int MaxProducts,
+    bool AllowMarketingStudio,
+    bool AllowContentScheduling,
+    List<string> Features,
+    bool IsPopular,
+    int DisplayOrder,
+    bool IsActive);
+
+public sealed record UpdateTenantSubscriptionRequest(
+    Guid SubscriptionPlanId,
+    string Status,
+    int? ExtendDays,
+    bool IsTenantActive);

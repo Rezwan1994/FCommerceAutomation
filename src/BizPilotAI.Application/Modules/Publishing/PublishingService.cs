@@ -1,5 +1,6 @@
 using System.Text.Json;
 using BizPilotAI.Application.Abstractions;
+using BizPilotAI.Application.Modules.Billing;
 using BizPilotAI.Application.Modules.Integrations;
 using BizPilotAI.Application.Modules.Marketing;
 using BizPilotAI.Contracts.Requests;
@@ -19,6 +20,7 @@ public sealed class PublishingService
     private readonly IMutableTenantContext _tenantContext;
     private readonly IntegrationService _integrations;
     private readonly IMetaGraphClient _meta;
+    private readonly SubscriptionGuard _subscriptionGuard;
     private readonly ILogger<PublishingService> _logger;
 
     public PublishingService(
@@ -26,12 +28,14 @@ public sealed class PublishingService
         IMutableTenantContext tenantContext,
         IntegrationService integrations,
         IMetaGraphClient meta,
+        SubscriptionGuard subscriptionGuard,
         ILogger<PublishingService> logger)
     {
         _db = db;
         _tenantContext = tenantContext;
         _integrations = integrations;
         _meta = meta;
+        _subscriptionGuard = subscriptionGuard;
         _logger = logger;
     }
 
@@ -39,6 +43,8 @@ public sealed class PublishingService
     {
         if (!_tenantContext.HasPermission(Permissions.MarketingPublish))
             throw new ForbiddenException();
+
+        await _subscriptionGuard.EnsureActiveSubscriptionAsync(requireContentScheduling: true, ct: ct);
 
         var post = await _db.ContentPosts.Include(p => p.ScheduledPosts).FirstOrDefaultAsync(p => p.Id == postId, ct)
             ?? throw new NotFoundException(nameof(ContentPost), postId);

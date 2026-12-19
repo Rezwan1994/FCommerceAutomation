@@ -2,6 +2,7 @@ using BizPilotAI.Application.Abstractions;
 using BizPilotAI.Application.Common;
 using BizPilotAI.Application.Modules.AI;
 using BizPilotAI.Application.Modules.Analytics;
+using BizPilotAI.Application.Modules.Billing;
 using BizPilotAI.Application.Modules.Catalog;
 using BizPilotAI.Application.Modules.CRM;
 using BizPilotAI.Application.Modules.Identity;
@@ -40,6 +41,8 @@ public static class DependencyInjection
         services.AddScoped<MarketingService>();
         services.AddScoped<PublishingService>();
         services.AddScoped<AnalyticsService>();
+        services.AddScoped<SubscriptionGuard>();
+        services.AddScoped<PlatformAdminService>();
 
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
         return services;

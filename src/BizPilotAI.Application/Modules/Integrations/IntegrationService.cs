@@ -1,4 +1,5 @@
 using BizPilotAI.Application.Abstractions;
+using BizPilotAI.Application.Modules.Billing;
 using BizPilotAI.Contracts.Requests;
 using BizPilotAI.Contracts.Responses;
 using BizPilotAI.Domain.Constants;
@@ -15,17 +16,20 @@ public sealed class IntegrationService
     private readonly ITenantContext _tenantContext;
     private readonly IMetaGraphClient _meta;
     private readonly ISecretProtector _secretProtector;
+    private readonly SubscriptionGuard _subscriptionGuard;
 
     public IntegrationService(
         IApplicationDbContext db,
         ITenantContext tenantContext,
         IMetaGraphClient meta,
-        ISecretProtector secretProtector)
+        ISecretProtector secretProtector,
+        SubscriptionGuard subscriptionGuard)
     {
         _db = db;
         _tenantContext = tenantContext;
         _meta = meta;
         _secretProtector = secretProtector;
+        _subscriptionGuard = subscriptionGuard;
     }
 
     public MetaConnectUrlResponse GetMetaOAuthUrl()
@@ -51,7 +55,7 @@ public sealed class IntegrationService
         if (!_tenantContext.HasPermission(Permissions.IntegrationsManage))
             throw new ForbiddenException();
 
-        var sub = await _db.TenantSubscriptions.Include(s => s.SubscriptionPlan).FirstOrDefaultAsync(ct);
+        var sub = await _subscriptionGuard.EnsureActiveSubscriptionAsync(ct: ct);
         var activeCount = await _db.ConnectedChannels.CountAsync(c => c.ConnectionStatus == ConnectionStatus.Connected, ct);
         if (sub is not null && activeCount >= sub.SubscriptionPlan.MaxChannels)
             throw new ValidationException($"Your {sub.SubscriptionPlan.Name} plan supports up to {sub.SubscriptionPlan.MaxChannels} connected Facebook Page(s).");

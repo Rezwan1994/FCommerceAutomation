@@ -1850,13 +1850,34 @@ namespace BizPilotAI.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("AllowContentScheduling")
+                        .HasColumnType("boolean")
+                        .HasColumnName("allow_content_scheduling");
+
+                    b.Property<bool>("AllowMarketingStudio")
+                        .HasColumnType("boolean")
+                        .HasColumnName("allow_marketing_studio");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_order");
+
+                    b.Property<string>("FeaturesJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("features_json");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
+
+                    b.Property<bool>("IsPopular")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_popular");
 
                     b.Property<int>("MaxAiCredits")
                         .HasColumnType("integer")
@@ -1883,6 +1904,11 @@ namespace BizPilotAI.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("name");
+
+                    b.Property<string>("Tagline")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("tagline");
 
                     b.HasKey("Id")
                         .HasName("pk_subscription_plans");
