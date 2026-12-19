@@ -176,30 +176,30 @@ const BN: Content = {
   standalone: true,
   imports: [FormsModule, RouterLink],
   template: `
-  <div class="bg-[#f8faf5] text-[#112d22] min-h-screen scroll-smooth">
+  <div class="bg-slate-50 text-slate-900 min-h-screen scroll-smooth">
     <!-- Header -->
-    <header class="sticky top-0 z-40 backdrop-blur bg-[#f8faf5]/90 border-b border-[#dce7dd]">
+    <header class="sticky top-0 z-40 backdrop-blur bg-white/90 border-b border-slate-200/80">
       <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <a href="#top" class="flex items-center gap-2.5">
-          <img src="qareebai-logo.jpg" alt="QareebAI" class="h-10 w-10 rounded-xl object-cover border border-[#dce7dd] bg-white" />
-          <span class="font-bold leading-tight">QareebAI<small class="block text-[10px] font-medium text-[#4d655a]">F-Commerce Automation</small></span>
+          <img src="qareebai-logo.jpg" alt="QareebAI" class="h-10 w-10 rounded-xl object-cover border border-slate-200 bg-white shadow-xs" />
+          <span class="font-bold leading-tight text-slate-900">QareebAI<small class="block text-[10px] font-medium text-slate-500">F-Commerce Automation</small></span>
         </a>
-        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-[#4d655a]">
-          <a href="#features" class="hover:text-[#16563d]">{{ c().nav.features }}</a>
-          <a href="#how" class="hover:text-[#16563d]">{{ c().nav.how }}</a>
-          <a href="#pricing" class="hover:text-[#16563d]">{{ c().nav.pricing }}</a>
-          <a href="#faq" class="hover:text-[#16563d]">{{ c().nav.faq }}</a>
-          <a href="#contact" class="hover:text-[#16563d]">{{ c().nav.contact }}</a>
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600">
+          <a href="#features" class="hover:text-blue-600 transition">{{ c().nav.features }}</a>
+          <a href="#how" class="hover:text-blue-600 transition">{{ c().nav.how }}</a>
+          <a href="#pricing" class="hover:text-blue-600 transition">{{ c().nav.pricing }}</a>
+          <a href="#faq" class="hover:text-blue-600 transition">{{ c().nav.faq }}</a>
+          <a href="#contact" class="hover:text-blue-600 transition">{{ c().nav.contact }}</a>
         </nav>
         <div class="flex items-center gap-2">
-          <div class="flex rounded-lg border border-[#dce7dd] bg-white p-0.5 text-xs font-semibold">
-            <button (click)="lang.set('en')" class="px-2.5 py-1 rounded-md cursor-pointer" [class]="lang()==='en' ? 'bg-[#12392b] text-white' : 'text-[#4d655a]'">EN</button>
-            <button (click)="lang.set('bn')" class="px-2.5 py-1 rounded-md cursor-pointer" [class]="lang()==='bn' ? 'bg-[#12392b] text-white' : 'text-[#4d655a]'">বাংলা</button>
+          <div class="flex rounded-xl border border-slate-200 bg-slate-100/70 p-0.5 text-xs font-semibold">
+            <button (click)="lang.set('en')" class="px-2.5 py-1 rounded-lg cursor-pointer transition" [class]="lang()==='en' ? 'bg-[#0B1938] text-white shadow-xs' : 'text-slate-600'">EN</button>
+            <button (click)="lang.set('bn')" class="px-2.5 py-1 rounded-lg cursor-pointer transition" [class]="lang()==='bn' ? 'bg-[#0B1938] text-white shadow-xs' : 'text-slate-600'">বাংলা</button>
           </div>
           @if (auth.isAuthenticated()) {
-            <a routerLink="/dashboard" class="px-3.5 py-2 rounded-lg bg-[#16563d] hover:bg-[#12392b] text-white text-sm font-semibold">{{ c().nav.dashboard }}</a>
+            <a routerLink="/dashboard" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white text-sm font-semibold shadow-xs transition">{{ c().nav.dashboard }}</a>
           } @else {
-            <a routerLink="/login" class="px-3.5 py-2 rounded-lg bg-[#16563d] hover:bg-[#12392b] text-white text-sm font-semibold">{{ c().nav.signIn }} ↗</a>
+            <a routerLink="/login" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white text-sm font-semibold shadow-xs transition">{{ c().nav.signIn }} ↗</a>
           }
         </div>
       </div>
@@ -207,46 +207,46 @@ const BN: Content = {
 
     <main id="top">
       <!-- Hero -->
-      <section class="max-w-6xl mx-auto px-4 pt-12 pb-10 lg:pt-20 grid lg:grid-cols-2 gap-10 items-center">
+      <section class="max-w-6xl mx-auto px-4 pt-10 pb-10 lg:pt-20 grid lg:grid-cols-2 gap-10 items-center">
         <div>
-          <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#16563d]">
-            <span class="h-2 w-2 rounded-full bg-[#7dc24b]"></span>{{ c().hero.eyebrow }}
+          <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200/80 px-3 py-1 rounded-full">
+            <span class="h-2 w-2 rounded-full bg-cyan-500"></span>{{ c().hero.eyebrow }}
           </p>
-          <h1 class="mt-4 text-4xl sm:text-5xl font-extrabold leading-[1.1] tracking-tight">
-            {{ c().hero.title }}<br><em class="not-italic text-[#16563d]">{{ c().hero.titleEm }}</em>
+          <h1 class="mt-4 text-3xl sm:text-5xl font-extrabold leading-[1.1] tracking-tight text-slate-900">
+            {{ c().hero.title }}<br><em class="not-italic bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">{{ c().hero.titleEm }}</em>
           </h1>
-          <p class="mt-5 text-lg text-[#4d655a] leading-relaxed max-w-xl">{{ c().hero.lead }}</p>
+          <p class="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">{{ c().hero.lead }}</p>
           <div class="mt-7 flex flex-wrap gap-3">
-            <a href="#contact" class="px-5 py-3 rounded-xl bg-[#16563d] hover:bg-[#12392b] text-white font-semibold shadow-sm">+ {{ c().hero.cta }}</a>
-            <a href="#how" class="px-5 py-3 rounded-xl border border-[#16563d]/30 hover:bg-white text-[#16563d] font-semibold">▶ {{ c().hero.cta2 }}</a>
+            <a href="#contact" class="px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold shadow-sm transition">+ {{ c().hero.cta }}</a>
+            <a href="#how" class="px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold transition">▶ {{ c().hero.cta2 }}</a>
           </div>
-          <p class="mt-4 text-sm"><a href="#pricing" class="text-[#16563d] font-semibold underline underline-offset-4">{{ c().hero.priceNote }}</a></p>
+          <p class="mt-4 text-sm"><a href="#pricing" class="text-blue-600 hover:text-blue-700 font-semibold underline underline-offset-4">{{ c().hero.priceNote }}</a></p>
           <div class="mt-6 flex flex-wrap gap-2">
             @for (t of c().trust; track t) {
-              <span class="px-3 py-1 rounded-full bg-[#c5eea0]/50 text-[#12392b] text-xs font-semibold">{{ t }}</span>
+              <span class="px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-800 text-xs font-semibold">{{ t }}</span>
             }
           </div>
         </div>
 
         <!-- Messenger mock -->
         <div class="relative">
-          <div class="absolute -inset-4 bg-gradient-to-br from-[#c5eea0]/60 to-transparent rounded-[2rem] blur-2xl"></div>
-          <div class="relative bg-white rounded-3xl border border-[#dce7dd] shadow-xl overflow-hidden max-w-md mx-auto">
-            <div class="px-5 py-3 bg-[#12392b] text-white flex items-center gap-3">
-              <span class="h-9 w-9 rounded-full bg-[#c5eea0] text-[#12392b] font-bold flex items-center justify-center">D</span>
-              <div class="text-sm"><div class="font-semibold">Dhaka Style House</div><div class="text-[11px] text-[#c5eea0]">● Messenger</div></div>
+          <div class="absolute -inset-4 bg-gradient-to-br from-blue-400/25 via-cyan-400/20 to-transparent rounded-[2rem] blur-2xl"></div>
+          <div class="relative bg-white rounded-3xl border border-slate-200/80 shadow-xl overflow-hidden max-w-md mx-auto">
+            <div class="px-5 py-3.5 bg-[#0B1938] text-white flex items-center gap-3">
+              <span class="h-9 w-9 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 text-white font-bold flex items-center justify-center shadow-xs">D</span>
+              <div class="text-sm"><div class="font-semibold">Dhaka Style House</div><div class="text-[11px] text-cyan-300">● Messenger</div></div>
             </div>
-            <div class="p-5 space-y-3 bg-[#f8faf5]">
-              <div class="flex"><div class="max-w-[80%] rounded-2xl rounded-tl-sm bg-white border border-[#dce7dd] px-4 py-2.5 text-sm">{{ c().chat.customer }}</div></div>
-              <div class="text-[11px] text-[#4d655a] flex items-center gap-1.5 pl-1"><span class="h-1.5 w-1.5 rounded-full bg-[#7dc24b] animate-pulse"></span>{{ c().chat.typing }}</div>
-              <div class="flex justify-end"><div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-[#16563d] text-white px-4 py-2.5 text-sm leading-relaxed">{{ c().chat.ai }}</div></div>
+            <div class="p-5 space-y-3 bg-slate-50">
+              <div class="flex"><div class="max-w-[80%] rounded-2xl rounded-tl-sm bg-white border border-slate-200 px-4 py-2.5 text-sm text-slate-800 shadow-xs">{{ c().chat.customer }}</div></div>
+              <div class="text-[11px] text-slate-500 flex items-center gap-1.5 pl-1"><span class="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse"></span>{{ c().chat.typing }}</div>
+              <div class="flex justify-end"><div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-4 py-2.5 text-sm leading-relaxed shadow-xs">{{ c().chat.ai }}</div></div>
               <div class="flex justify-end">
-                <div class="w-56 rounded-2xl overflow-hidden border border-[#dce7dd] bg-white shadow-sm">
-                  <div class="h-28 bg-gradient-to-br from-slate-800 to-slate-600 flex items-center justify-center text-5xl">👕</div>
+                <div class="w-56 rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+                  <div class="h-28 bg-gradient-to-br from-slate-900 to-slate-700 flex items-center justify-center text-5xl">👕</div>
                   <div class="p-3">
-                    <div class="font-semibold text-sm">{{ c().chat.product }}</div>
-                    <div class="text-xs text-[#4d655a]">{{ c().chat.price }} · {{ c().chat.stock }}</div>
-                    <div class="mt-2 text-center text-xs font-semibold text-[#16563d] border border-[#16563d]/30 rounded-lg py-1.5">{{ c().chat.order }}</div>
+                    <div class="font-semibold text-sm text-slate-900">{{ c().chat.product }}</div>
+                    <div class="text-xs text-slate-500">{{ c().chat.price }} · {{ c().chat.stock }}</div>
+                    <div class="mt-2 text-center text-xs font-semibold text-blue-600 border border-blue-200 bg-blue-50/50 rounded-lg py-1.5">{{ c().chat.order }}</div>
                   </div>
                 </div>
               </div>
@@ -257,15 +257,15 @@ const BN: Content = {
 
       <!-- Banner -->
       <section class="max-w-6xl mx-auto px-4 py-8">
-        <div class="rounded-3xl bg-gradient-to-br from-[#12392b] to-[#16563d] text-white p-8 lg:p-12 grid lg:grid-cols-5 gap-8 items-center">
+        <div class="rounded-3xl bg-gradient-to-br from-[#0B1938] via-[#102552] to-blue-900 text-white p-6 sm:p-8 lg:p-12 grid lg:grid-cols-5 gap-8 items-center shadow-lg">
           <div class="lg:col-span-3">
             <h2 class="text-2xl lg:text-3xl font-bold leading-snug">{{ c().bannerTitle }}</h2>
-            <p class="mt-3 text-[#d7efc1] leading-relaxed">{{ c().bannerText }}</p>
+            <p class="mt-3 text-blue-100 leading-relaxed">{{ c().bannerText }}</p>
           </div>
-          <ol class="lg:col-span-2 grid grid-cols-2 gap-3">
+          <ol class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
             @for (s of c().steps; track s.title; let i = $index) {
-              <li class="rounded-2xl bg-white/10 border border-white/15 p-4">
-                <span class="h-7 w-7 rounded-full bg-[#c5eea0] text-[#12392b] text-sm font-bold flex items-center justify-center">{{ i + 1 }}</span>
+              <li class="rounded-2xl bg-white/10 border border-white/15 p-4 backdrop-blur-xs">
+                <span class="h-7 w-7 rounded-full bg-cyan-400 text-[#0B1938] text-sm font-bold flex items-center justify-center">{{ i + 1 }}</span>
                 <div class="mt-2 text-sm font-semibold">{{ s.title }}</div>
               </li>
             }
@@ -276,31 +276,31 @@ const BN: Content = {
       <!-- Features -->
       <section id="features" class="max-w-6xl mx-auto px-4 py-14">
         <div class="max-w-2xl">
-          <p class="text-xs font-bold uppercase tracking-wider text-[#16563d]">{{ c().featuresEyebrow }}</p>
-          <h2 class="mt-2 text-3xl font-extrabold tracking-tight">{{ c().featuresTitle }}</h2>
+          <p class="text-xs font-bold uppercase tracking-wider text-blue-600">{{ c().featuresEyebrow }}</p>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">{{ c().featuresTitle }}</h2>
         </div>
         <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           @for (f of c().features; track f.title) {
-            <article class="rounded-2xl bg-white border border-[#dce7dd] p-6 hover:shadow-md hover:-translate-y-0.5 transition">
-              <div class="h-11 w-11 rounded-xl bg-[#c5eea0]/50 flex items-center justify-center text-2xl">{{ f.icon }}</div>
-              <h3 class="mt-4 font-bold text-lg">{{ f.title }}</h3>
-              <p class="mt-2 text-sm text-[#4d655a] leading-relaxed">{{ f.text }}</p>
+            <article class="rounded-2xl bg-white border border-slate-200/80 p-6 shadow-xs hover:shadow-md hover:border-blue-200 hover:-translate-y-0.5 transition">
+              <div class="h-11 w-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-2xl">{{ f.icon }}</div>
+              <h3 class="mt-4 font-bold text-lg text-slate-900">{{ f.title }}</h3>
+              <p class="mt-2 text-sm text-slate-600 leading-relaxed">{{ f.text }}</p>
             </article>
           }
         </div>
       </section>
 
       <!-- How it works -->
-      <section id="how" class="bg-white border-y border-[#dce7dd]">
+      <section id="how" class="bg-white border-y border-slate-200/80">
         <div class="max-w-6xl mx-auto px-4 py-14">
-          <p class="text-xs font-bold uppercase tracking-wider text-[#16563d]">{{ c().howEyebrow }}</p>
-          <h2 class="mt-2 text-3xl font-extrabold tracking-tight">{{ c().howTitle }}</h2>
+          <p class="text-xs font-bold uppercase tracking-wider text-blue-600">{{ c().howEyebrow }}</p>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">{{ c().howTitle }}</h2>
           <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             @for (s of c().steps; track s.title; let i = $index) {
-              <div class="relative rounded-2xl bg-[#f8faf5] border border-[#dce7dd] p-6">
-                <span class="text-5xl font-extrabold text-[#c5eea0]">{{ i + 1 }}</span>
-                <h3 class="mt-2 font-bold">{{ s.title }}</h3>
-                <p class="mt-2 text-sm text-[#4d655a] leading-relaxed">{{ s.text }}</p>
+              <div class="relative rounded-2xl bg-slate-50 border border-slate-200/80 p-6">
+                <span class="text-5xl font-extrabold text-blue-200">{{ i + 1 }}</span>
+                <h3 class="mt-2 font-bold text-slate-900">{{ s.title }}</h3>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed">{{ s.text }}</p>
               </div>
             }
           </div>
@@ -310,43 +310,43 @@ const BN: Content = {
       <!-- Pricing -->
       <section id="pricing" class="max-w-6xl mx-auto px-4 py-14">
         <div class="max-w-2xl">
-          <h2 class="text-3xl font-extrabold tracking-tight">{{ c().pricingTitle }}</h2>
-          <p class="mt-2 text-[#4d655a]">{{ c().pricingText }}</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">{{ c().pricingTitle }}</h2>
+          <p class="mt-2 text-slate-600">{{ c().pricingText }}</p>
         </div>
         <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
           @for (p of c().plans; track p.name) {
-            <article class="rounded-2xl p-6 flex flex-col border"
-              [class]="p.highlight ? 'bg-[#12392b] text-white border-[#12392b] shadow-xl lg:-translate-y-2' : 'bg-white border-[#dce7dd]'">
-              <div class="flex items-center justify-between">
+            <article class="rounded-2xl p-6 flex flex-col border transition"
+              [class]="p.highlight ? 'bg-[#0B1938] text-white border-blue-500 shadow-xl lg:-translate-y-2' : 'bg-white border-slate-200/80 shadow-xs'">
+              <div class="flex items-center justify-between gap-2">
                 <h3 class="font-bold text-lg">{{ p.name }}</h3>
-                @if (p.highlight) { <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#c5eea0] text-[#12392b]">Popular</span> }
+                @if (p.highlight) { <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-cyan-400 text-[#0B1938]">Popular</span> }
               </div>
-              <p class="mt-1 text-xs" [class]="p.highlight ? 'text-[#d7efc1]' : 'text-[#4d655a]'">{{ p.tagline }}</p>
+              <p class="mt-1 text-xs" [class]="p.highlight ? 'text-blue-200' : 'text-slate-500'">{{ p.tagline }}</p>
               <p class="mt-4 text-4xl font-extrabold">{{ p.price }}<small class="text-sm font-medium opacity-70"> {{ p.unit }}</small></p>
               <ul class="mt-5 space-y-2 text-sm flex-1">
                 @for (it of p.items; track it) {
-                  <li class="flex gap-2"><span [class]="p.highlight ? 'text-[#c5eea0]' : 'text-[#16563d]'">✓</span>{{ it }}</li>
+                  <li class="flex gap-2"><span [class]="p.highlight ? 'text-cyan-400' : 'text-blue-600'">✓</span>{{ it }}</li>
                 }
               </ul>
-              <a href="#contact" class="mt-6 text-center py-2.5 rounded-xl text-sm font-semibold"
-                [class]="p.highlight ? 'bg-[#c5eea0] text-[#12392b] hover:bg-white' : 'bg-[#16563d] text-white hover:bg-[#12392b]'">{{ p.cta }}</a>
+              <a href="#contact" class="mt-6 text-center py-2.5 rounded-xl text-sm font-semibold transition"
+                [class]="p.highlight ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white hover:from-blue-600 hover:to-cyan-600' : 'bg-[#0B1938] text-white hover:bg-blue-900'">{{ p.cta }}</a>
             </article>
           }
         </div>
-        <p class="mt-4 text-xs text-[#4d655a]">{{ c().pricingNote }}</p>
+        <p class="mt-4 text-xs text-slate-500">{{ c().pricingNote }}</p>
       </section>
 
       <!-- About -->
       <section class="max-w-6xl mx-auto px-4 pb-14">
-        <div class="rounded-3xl bg-white border border-[#dce7dd] p-8 lg:p-10">
-          <h2 class="text-2xl font-extrabold">{{ c().aboutTitle }}</h2>
-          <p class="mt-2 text-[#4d655a] max-w-3xl leading-relaxed">{{ c().aboutText }}</p>
+        <div class="rounded-3xl bg-white border border-slate-200/80 shadow-xs p-6 sm:p-8 lg:p-10">
+          <h2 class="text-2xl font-extrabold text-slate-900">{{ c().aboutTitle }}</h2>
+          <p class="mt-2 text-slate-600 max-w-3xl leading-relaxed">{{ c().aboutText }}</p>
           <div class="mt-6 grid md:grid-cols-3 gap-5">
             @for (a of c().about; track a.title) {
-              <div class="rounded-2xl bg-[#f8faf5] border border-[#dce7dd] p-5">
+              <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5">
                 <div class="text-2xl">{{ a.icon }}</div>
-                <h3 class="mt-2 font-bold">{{ a.title }}</h3>
-                <p class="mt-1 text-sm text-[#4d655a]">{{ a.text }}</p>
+                <h3 class="mt-2 font-bold text-slate-900">{{ a.title }}</h3>
+                <p class="mt-1 text-sm text-slate-600">{{ a.text }}</p>
               </div>
             }
           </div>
@@ -355,16 +355,16 @@ const BN: Content = {
 
       <!-- FAQ -->
       <section id="faq" class="max-w-3xl mx-auto px-4 pb-14">
-        <h2 class="text-3xl font-extrabold tracking-tight text-center">{{ c().faqTitle }}</h2>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-center text-slate-900">{{ c().faqTitle }}</h2>
         <div class="mt-8 space-y-3">
           @for (f of c().faqs; track f.q; let i = $index) {
-            <div class="rounded-2xl bg-white border border-[#dce7dd] overflow-hidden">
-              <button (click)="toggleFaq(i)" class="w-full flex items-center justify-between gap-4 text-left px-5 py-4 font-semibold cursor-pointer">
+            <div class="rounded-2xl bg-white border border-slate-200/80 shadow-xs overflow-hidden">
+              <button (click)="toggleFaq(i)" class="w-full flex items-center justify-between gap-4 text-left px-5 py-4 font-semibold text-slate-900 cursor-pointer hover:bg-slate-50/70 transition">
                 <span>{{ f.q }}</span>
-                <span class="text-[#16563d] text-xl leading-none">{{ openFaq() === i ? '−' : '+' }}</span>
+                <span class="text-blue-600 text-xl leading-none">{{ openFaq() === i ? '−' : '+' }}</span>
               </button>
               @if (openFaq() === i) {
-                <div class="px-5 pb-4 text-sm text-[#4d655a] leading-relaxed">{{ f.a }}</div>
+                <div class="px-5 pb-4 text-sm text-slate-600 leading-relaxed">{{ f.a }}</div>
               }
             </div>
           }
@@ -372,48 +372,48 @@ const BN: Content = {
       </section>
 
       <!-- Contact -->
-      <section id="contact" class="bg-[#12392b] text-white">
+      <section id="contact" class="bg-gradient-to-br from-[#0B1938] to-blue-950 text-white">
         <div class="max-w-6xl mx-auto px-4 py-14 grid lg:grid-cols-2 gap-10 items-start">
           <div>
-            <h2 class="text-3xl font-extrabold tracking-tight">{{ c().contact.title }}</h2>
-            <p class="mt-3 text-[#d7efc1] leading-relaxed">{{ c().contact.text }}</p>
-            <ul class="mt-6 space-y-2 text-sm text-[#d7efc1]">
-              @for (t of c().trust; track t) { <li>✓ {{ t }}</li> }
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{{ c().contact.title }}</h2>
+            <p class="mt-3 text-blue-100 leading-relaxed">{{ c().contact.text }}</p>
+            <ul class="mt-6 space-y-2 text-sm text-blue-100">
+              @for (t of c().trust; track t) { <li><span class="text-cyan-400">✓</span> {{ t }}</li> }
             </ul>
           </div>
-          <form (ngSubmit)="sendWhatsApp()" class="rounded-2xl bg-white text-[#112d22] p-6 space-y-3">
+          <form (ngSubmit)="sendWhatsApp()" class="rounded-2xl bg-white text-slate-900 p-6 space-y-3 shadow-xl">
             <div class="grid sm:grid-cols-2 gap-3">
               <div>
-                <label class="text-xs font-semibold">{{ c().contact.name }}</label>
-                <input [(ngModel)]="form.name" name="name" required class="mt-1 w-full rounded-lg border border-[#dce7dd] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#16563d]" />
+                <label class="text-xs font-semibold text-slate-700">{{ c().contact.name }}</label>
+                <input [(ngModel)]="form.name" name="name" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
               </div>
               <div>
-                <label class="text-xs font-semibold">{{ c().contact.phone }}</label>
-                <input [(ngModel)]="form.phone" name="phone" required class="mt-1 w-full rounded-lg border border-[#dce7dd] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#16563d]" />
+                <label class="text-xs font-semibold text-slate-700">{{ c().contact.phone }}</label>
+                <input [(ngModel)]="form.phone" name="phone" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
               </div>
             </div>
             <div>
-              <label class="text-xs font-semibold">{{ c().contact.page }}</label>
-              <input [(ngModel)]="form.page" name="page" class="mt-1 w-full rounded-lg border border-[#dce7dd] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#16563d]" />
+              <label class="text-xs font-semibold text-slate-700">{{ c().contact.page }}</label>
+              <input [(ngModel)]="form.page" name="page" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
             </div>
             <div>
-              <label class="text-xs font-semibold">{{ c().contact.msg }}</label>
-              <textarea [(ngModel)]="form.msg" name="msg" rows="3" class="mt-1 w-full rounded-lg border border-[#dce7dd] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#16563d]"></textarea>
+              <label class="text-xs font-semibold text-slate-700">{{ c().contact.msg }}</label>
+              <textarea [(ngModel)]="form.msg" name="msg" rows="3" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"></textarea>
             </div>
-            <button type="submit" class="w-full py-3 rounded-xl bg-[#16563d] hover:bg-[#12392b] text-white font-semibold cursor-pointer">{{ c().contact.send }} ↗</button>
-            <p class="text-[11px] text-[#4d655a] text-center">{{ c().contact.hint }}</p>
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold shadow-sm cursor-pointer transition">{{ c().contact.send }} ↗</button>
+            <p class="text-[11px] text-slate-500 text-center">{{ c().contact.hint }}</p>
           </form>
         </div>
       </section>
     </main>
 
-    <footer class="bg-[#0d2a20] text-[#a9c4b4] text-sm">
+    <footer class="bg-[#060F24] text-slate-400 text-sm">
       <div class="max-w-6xl mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-3">
         <span>© {{ year }} QareebAI · {{ c().footer }}</span>
         <span class="flex gap-4">
-          <a href="#features" class="hover:text-white">{{ c().nav.features }}</a>
-          <a href="#pricing" class="hover:text-white">{{ c().nav.pricing }}</a>
-          <a routerLink="/login" class="hover:text-white">{{ c().nav.signIn }}</a>
+          <a href="#features" class="hover:text-white transition">{{ c().nav.features }}</a>
+          <a href="#pricing" class="hover:text-white transition">{{ c().nav.pricing }}</a>
+          <a routerLink="/login" class="hover:text-white transition">{{ c().nav.signIn }}</a>
         </span>
       </div>
     </footer>
