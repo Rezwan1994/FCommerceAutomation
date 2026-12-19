@@ -68,7 +68,8 @@ public sealed class IntegrationsController : ControllerBase
         }
         catch (Exception ex)
         {
-            return Redirect($"{frontendUrl}/settings?meta_error={Uri.EscapeDataString(ex.Message)}");
+            var detail = ex.InnerException?.Message ?? ex.Message;
+            return Redirect($"{frontendUrl}/settings?meta_error={Uri.EscapeDataString(detail)}");
         }
     }
 

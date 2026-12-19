@@ -106,6 +106,11 @@ public sealed class IntegrationService
                 // Reached plan's MaxChannels limit; stop adding more pages cleanly
                 break;
             }
+            catch (ConflictException)
+            {
+                // Page already connected to another workspace; skip and continue with remaining pages
+                continue;
+            }
         }
 
         return (connected, pages.Count);
@@ -126,13 +131,26 @@ public sealed class IntegrationService
             throw new ForbiddenException();
 
         var sub = await _subscriptionGuard.EnsureActiveSubscriptionAsync(ct: ct);
-        var activeCount = await _db.ConnectedChannels.CountAsync(c => c.ConnectionStatus == ConnectionStatus.Connected, ct);
-        if (sub is not null && activeCount >= sub.SubscriptionPlan.MaxChannels)
-            throw new ValidationException($"Your {sub.SubscriptionPlan.Name} plan supports up to {sub.SubscriptionPlan.MaxChannels} connected Facebook Page(s).");
+
+        var pageId = request.ExternalPageId.Trim();
+        var usedByOtherTenant = await _db.ConnectedChannels
+            .IgnoreQueryFilters()
+            .AnyAsync(c => c.ExternalAccountId == pageId &&
+                           c.ChannelType == ChannelType.FacebookMessenger &&
+                           c.TenantId != _tenantContext.TenantId, ct);
+        if (usedByOtherTenant)
+            throw new ConflictException($"Facebook Page '{request.PageName}' ({pageId}) is already connected to another workspace.");
 
         var existing = await _db.ConnectedChannels
             .Include(c => c.Credential)
-            .FirstOrDefaultAsync(c => c.ExternalAccountId == request.ExternalPageId && c.ChannelType == ChannelType.FacebookMessenger, ct);
+            .FirstOrDefaultAsync(c => c.ExternalAccountId == pageId && c.ChannelType == ChannelType.FacebookMessenger, ct);
+
+        if (existing is null || existing.ConnectionStatus != ConnectionStatus.Connected)
+        {
+            var activeCount = await _db.ConnectedChannels.CountAsync(c => c.ConnectionStatus == ConnectionStatus.Connected, ct);
+            if (sub is not null && activeCount >= sub.SubscriptionPlan.MaxChannels)
+                throw new ValidationException($"Your {sub.SubscriptionPlan.Name} plan supports up to {sub.SubscriptionPlan.MaxChannels} connected Facebook Page(s).");
+        }
 
         var subscribed = request.SubscribeWebhook
             && await _meta.SubscribePageToWebhooksAsync(request.ExternalPageId, request.AccessToken, ct);
