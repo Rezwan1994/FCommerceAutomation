@@ -124,7 +124,7 @@ import {
                       ? 'bg-emerald-600 text-white rounded-tr-sm'
                       : 'bg-slate-900 text-white rounded-tr-sm')">
                   <div class="text-[10px] font-semibold uppercase tracking-wider mb-1 opacity-75">
-                    {{ m.senderType === 'Customer' ? detail.summary.customer.displayName : (m.senderType === 'Ai' ? '🤖 BizPilot AI (gpt-5-mini)' : '👤 Human Agent') }}
+                    {{ m.senderType === 'Customer' ? detail.summary.customer.displayName : (m.senderType === 'Ai' ? '🤖 QareebAI (gpt-5-mini)' : '👤 Human Agent') }}
                   </div>
                   <div class="text-sm whitespace-pre-wrap leading-relaxed">{{ m.content }}</div>
                   @if (m.attachmentUrl) {

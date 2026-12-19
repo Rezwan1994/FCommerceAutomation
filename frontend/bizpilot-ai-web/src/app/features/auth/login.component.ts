@@ -12,12 +12,10 @@ import { AuthService } from '../../core/auth/auth.service';
       <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
         <div class="bg-slate-900 px-8 py-6 text-white">
           <div class="flex items-center gap-3">
-            <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center font-bold text-slate-950">
-              BP
-            </div>
+            <img src="qareebai-logo.jpg" alt="QareebAI" class="h-11 w-11 rounded-xl object-cover bg-white p-0.5 shrink-0" />
             <div>
-              <h1 class="text-xl font-bold tracking-tight">BizPilot AI</h1>
-              <p class="text-xs text-emerald-300">Your Business. Your AI. Your Growth.</p>
+              <h1 class="text-xl font-bold tracking-tight">QareebAI</h1>
+              <p class="text-xs text-emerald-300">F-Commerce Automation</p>
             </div>
           </div>
         </div>

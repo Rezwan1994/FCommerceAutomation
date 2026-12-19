@@ -18,11 +18,9 @@ interface NavSection {
       <aside class="w-64 shrink-0 bg-slate-900 text-slate-100 flex flex-col border-r border-slate-800">
         <div class="px-5 py-4 border-b border-slate-800">
           <div class="flex items-center gap-2.5">
-            <div class="h-9 w-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center font-bold text-slate-950 shadow-sm">
-              BP
-            </div>
+            <img src="qareebai-logo.jpg" alt="QareebAI" class="h-9 w-9 rounded-xl object-cover bg-white p-0.5 shadow-sm shrink-0" />
             <div>
-              <div class="font-bold text-white leading-tight tracking-tight">BizPilot AI</div>
+              <div class="font-bold text-white leading-tight tracking-tight">QareebAI</div>
               <div class="text-[11px] text-emerald-400 font-medium">F-Commerce Automation</div>
             </div>
           </div>

@@ -330,7 +330,7 @@ export class ProductsComponent implements OnInit {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'bizpilot-products-sample.csv';
+    a.download = 'qareebai-products-sample.csv';
     a.click();
     URL.revokeObjectURL(url);
   }

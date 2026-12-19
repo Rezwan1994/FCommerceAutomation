@@ -37,7 +37,7 @@ const EN: Content = {
     eyebrow: 'AI sales assistant for Facebook sellers',
     title: 'Sleeping or busy?',
     titleEm: 'Your page still sells.',
-    lead: 'BizPilot AI answers Messenger customers in Bangla and English, checks live price and stock, sends product photos, and captures orders and leads while your team manages everything from one inbox.',
+    lead: 'QareebAI answers Messenger customers in Bangla and English, checks live price and stock, sends product photos, and captures orders and leads while your team manages everything from one inbox.',
     cta: 'Request a demo', cta2: 'See how it works',
     priceNote: 'Plans start at ৳499 / month'
   },
@@ -77,7 +77,7 @@ const EN: Content = {
   ],
   pricingNote: 'Prices are monthly. Meta messaging charges, if any, are separate from the platform subscription.',
   aboutTitle: 'Built for Bangladeshi online sellers',
-  aboutText: 'BizPilot AI is a multi-tenant platform: every shop’s data is isolated, access is role based, and the AI can only use the tools you allow.',
+  aboutText: 'QareebAI is a multi-tenant platform: every shop’s data is isolated, access is role based, and the AI can only use the tools you allow.',
   about: [
     { icon: '🔒', title: 'Tenant isolation', text: 'Each workspace is separated at application and database level.' },
     { icon: '👥', title: 'Roles & permissions', text: 'Owner, admin, sales, support and marketing roles with the right access.' },
@@ -92,10 +92,10 @@ const EN: Content = {
     { q: 'Do I need a technical person to connect Facebook?', a: 'No. You connect your Page from Settings. Meta app review is only needed before you serve the public at scale.' }
   ],
   contact: {
-    title: 'Request a demo', text: 'Tell us about your page and we will show you BizPilot AI on your own products.',
+    title: 'Request a demo', text: 'Tell us about your page and we will show you QareebAI on your own products.',
     name: 'Your name', phone: 'Mobile number', page: 'Facebook Page / business name', msg: 'What would you like to automate?',
     send: 'Send on WhatsApp', hint: 'This opens WhatsApp with your details filled in.',
-    defaultMsg: 'I would like a BizPilot AI demo.', waIntro: 'Demo request'
+    defaultMsg: 'I would like a QareebAI demo.', waIntro: 'Demo request'
   },
   footer: 'Your Business. Your AI. Your Growth.'
 };
@@ -106,7 +106,7 @@ const BN: Content = {
     eyebrow: 'ফেসবুক সেলারদের জন্য AI সেলস অ্যাসিস্ট্যান্ট',
     title: 'ঘুমিয়ে বা ব্যস্ত থাকলেও',
     titleEm: 'আপনার পেজ বিক্রি করে।',
-    lead: 'BizPilot AI Messenger-এর কাস্টমারদের বাংলা ও ইংরেজিতে উত্তর দেয়, লাইভ দাম ও স্টক দেখে, প্রোডাক্টের ছবি পাঠায় এবং অর্ডার ও লিড সংগ্রহ করে — আর আপনার টিম সবকিছু একটি ইনবক্স থেকে সামলায়।',
+    lead: 'QareebAI Messenger-এর কাস্টমারদের বাংলা ও ইংরেজিতে উত্তর দেয়, লাইভ দাম ও স্টক দেখে, প্রোডাক্টের ছবি পাঠায় এবং অর্ডার ও লিড সংগ্রহ করে — আর আপনার টিম সবকিছু একটি ইনবক্স থেকে সামলায়।',
     cta: 'ডেমো রিকোয়েস্ট করুন', cta2: 'কীভাবে কাজ করে দেখুন',
     priceNote: 'প্ল্যান শুরু মাত্র ৳৪৯৯ / মাস'
   },
@@ -146,7 +146,7 @@ const BN: Content = {
   ],
   pricingNote: 'দাম মাসিক। Meta-র মেসেজিং চার্জ (যদি থাকে) প্ল্যাটফর্ম সাবস্ক্রিপশন থেকে আলাদা।',
   aboutTitle: 'বাংলাদেশের অনলাইন সেলারদের জন্য তৈরি',
-  aboutText: 'BizPilot AI একটি মাল্টি-টেন্যান্ট প্ল্যাটফর্ম: প্রতিটি দোকানের ডাটা আলাদা, অ্যাক্সেস রোল-ভিত্তিক, আর AI শুধু আপনার অনুমোদিত টুলই ব্যবহার করতে পারে।',
+  aboutText: 'QareebAI একটি মাল্টি-টেন্যান্ট প্ল্যাটফর্ম: প্রতিটি দোকানের ডাটা আলাদা, অ্যাক্সেস রোল-ভিত্তিক, আর AI শুধু আপনার অনুমোদিত টুলই ব্যবহার করতে পারে।',
   about: [
     { icon: '🔒', title: 'ডাটা আইসোলেশন', text: 'প্রতিটি ওয়ার্কস্পেস অ্যাপ্লিকেশন ও ডাটাবেস লেভেলে আলাদা।' },
     { icon: '👥', title: 'রোল ও পারমিশন', text: 'ওনার, অ্যাডমিন, সেলস, সাপোর্ট ও মার্কেটিং — প্রত্যেকের জন্য সঠিক অ্যাক্সেস।' },
@@ -161,10 +161,10 @@ const BN: Content = {
     { q: 'Facebook কানেক্ট করতে কি টেকনিক্যাল জ্ঞান লাগে?', a: 'না। Settings থেকে আপনার Page কানেক্ট করবেন। সাধারণ মানুষের জন্য বড় পরিসরে চালানোর আগে শুধু Meta অ্যাপ রিভিউ লাগে।' }
   ],
   contact: {
-    title: 'ডেমো রিকোয়েস্ট করুন', text: 'আপনার পেজ সম্পর্কে জানান, আমরা আপনার নিজের প্রোডাক্ট দিয়েই BizPilot AI দেখিয়ে দেব।',
+    title: 'ডেমো রিকোয়েস্ট করুন', text: 'আপনার পেজ সম্পর্কে জানান, আমরা আপনার নিজের প্রোডাক্ট দিয়েই QareebAI দেখিয়ে দেব।',
     name: 'আপনার নাম', phone: 'মোবাইল নম্বর', page: 'Facebook Page / ব্যবসার নাম', msg: 'কী অটোমেট করতে চান?',
     send: 'WhatsApp-এ পাঠান', hint: 'এতে আপনার তথ্যসহ WhatsApp খুলবে।',
-    defaultMsg: 'আমি BizPilot AI-এর একটি ডেমো দেখতে চাই।', waIntro: 'ডেমো রিকোয়েস্ট'
+    defaultMsg: 'আমি QareebAI-এর একটি ডেমো দেখতে চাই।', waIntro: 'ডেমো রিকোয়েস্ট'
   },
   footer: 'Your Business. Your AI. Your Growth.'
 };
@@ -179,8 +179,8 @@ const BN: Content = {
     <header class="sticky top-0 z-40 backdrop-blur bg-[#f8faf5]/90 border-b border-[#dce7dd]">
       <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
         <a href="#top" class="flex items-center gap-2.5">
-          <span class="h-9 w-9 rounded-xl bg-gradient-to-br from-[#16563d] to-[#12392b] text-[#c5eea0] font-bold flex items-center justify-center">BP</span>
-          <span class="font-bold leading-tight">BizPilot AI<small class="block text-[10px] font-medium text-[#4d655a]">F-Commerce Automation</small></span>
+          <img src="qareebai-logo.jpg" alt="QareebAI" class="h-10 w-10 rounded-xl object-cover border border-[#dce7dd] bg-white" />
+          <span class="font-bold leading-tight">QareebAI<small class="block text-[10px] font-medium text-[#4d655a]">F-Commerce Automation</small></span>
         </a>
         <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-[#4d655a]">
           <a href="#features" class="hover:text-[#16563d]">{{ c().nav.features }}</a>
@@ -407,7 +407,7 @@ const BN: Content = {
 
     <footer class="bg-[#0d2a20] text-[#a9c4b4] text-sm">
       <div class="max-w-6xl mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-3">
-        <span>© {{ year }} BizPilot AI · {{ c().footer }}</span>
+        <span>© {{ year }} QareebAI · {{ c().footer }}</span>
         <span class="flex gap-4">
           <a href="#features" class="hover:text-white">{{ c().nav.features }}</a>
           <a href="#pricing" class="hover:text-white">{{ c().nav.pricing }}</a>
@@ -435,7 +435,7 @@ export class LandingComponent {
   sendWhatsApp() {
     const t = this.c().contact;
     const text = [
-      `${t.waIntro} — BizPilot AI`,
+      `${t.waIntro} — QareebAI`,
       `${t.name}: ${this.form.name}`,
       `${t.phone}: ${this.form.phone}`,
       this.form.page ? `${t.page}: ${this.form.page}` : '',
