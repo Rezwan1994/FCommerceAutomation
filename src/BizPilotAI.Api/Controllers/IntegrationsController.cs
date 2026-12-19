@@ -18,19 +18,22 @@ public sealed class IntegrationsController : ControllerBase
     private readonly WebhookProcessorService _webhookProcessor;
     private readonly IMetaGraphClient _meta;
     private readonly ITenantContext _tenantContext;
+    private readonly IConfiguration _configuration;
 
     public IntegrationsController(
         IntegrationService integrations,
         WebhookIngestionService webhookIngestion,
         WebhookProcessorService webhookProcessor,
         IMetaGraphClient meta,
-        ITenantContext tenantContext)
+        ITenantContext tenantContext,
+        IConfiguration configuration)
     {
         _integrations = integrations;
         _webhookIngestion = webhookIngestion;
         _webhookProcessor = webhookProcessor;
         _meta = meta;
         _tenantContext = tenantContext;
+        _configuration = configuration;
     }
 
     [HttpGet("meta/connect")]
@@ -39,10 +42,34 @@ public sealed class IntegrationsController : ControllerBase
 
     [HttpGet("meta/callback")]
     [AllowAnonymous]
-    public async Task<ActionResult<object>> MetaCallback([FromQuery] string code, [FromQuery] string state, CancellationToken ct)
+    public async Task<IActionResult> MetaCallback(
+        [FromQuery] string? code,
+        [FromQuery] string? state,
+        [FromQuery] string? error,
+        [FromQuery(Name = "error_message")] string? errorMessage,
+        CancellationToken ct)
     {
-        var pages = await _meta.ExchangeCodeAndGetPagesAsync(code, ct);
-        return Ok(new { state, pagesCount = pages.Count, pages = pages.Select(p => new { p.PageId, p.Name }) });
+        var frontendUrl = (_configuration["App:FrontendUrl"] ?? "http://localhost:4200").TrimEnd('/');
+
+        if (!string.IsNullOrWhiteSpace(error) || string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(state))
+        {
+            var msg = Uri.EscapeDataString(errorMessage ?? error ?? "Facebook authorization was cancelled.");
+            return Redirect($"{frontendUrl}/settings?meta_error={msg}");
+        }
+
+        try
+        {
+            var (connectedCount, totalFound) = await _integrations.CompleteMetaOAuthCallbackAsync(code, state, ct);
+            if (totalFound == 0)
+            {
+                return Redirect($"{frontendUrl}/settings?meta_error={Uri.EscapeDataString("No manageable Facebook Pages were returned by Meta.")}");
+            }
+            return Redirect($"{frontendUrl}/settings?meta_connected={connectedCount}");
+        }
+        catch (Exception ex)
+        {
+            return Redirect($"{frontendUrl}/settings?meta_error={Uri.EscapeDataString(ex.Message)}");
+        }
     }
 
     [HttpGet("channels")]

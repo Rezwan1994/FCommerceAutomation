@@ -13,14 +13,14 @@ namespace BizPilotAI.Application.Modules.Integrations;
 public sealed class IntegrationService
 {
     private readonly IApplicationDbContext _db;
-    private readonly ITenantContext _tenantContext;
+    private readonly IMutableTenantContext _tenantContext;
     private readonly IMetaGraphClient _meta;
     private readonly ISecretProtector _secretProtector;
     private readonly SubscriptionGuard _subscriptionGuard;
 
     public IntegrationService(
         IApplicationDbContext db,
-        ITenantContext tenantContext,
+        IMutableTenantContext tenantContext,
         IMetaGraphClient meta,
         ISecretProtector secretProtector,
         SubscriptionGuard subscriptionGuard)
@@ -37,8 +37,78 @@ public sealed class IntegrationService
         if (!_tenantContext.HasPermission(Permissions.IntegrationsManage))
             throw new ForbiddenException();
 
-        var state = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"{_tenantContext.TenantId}:{Guid.NewGuid():N}"));
+        var expiresUnix = DateTimeOffset.UtcNow.AddMinutes(15).ToUnixTimeSeconds();
+        var rawState = $"{_tenantContext.TenantId:D}|{_tenantContext.UserId:D}|{expiresUnix}";
+        var encrypted = _secretProtector.Encrypt(rawState);
+        var state = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(encrypted))
+            .Replace('+', '-').Replace('/', '_').TrimEnd('=');
+
         return new MetaConnectUrlResponse(_meta.BuildOAuthUrl(state), state);
+    }
+
+    public async Task<(int ConnectedCount, int TotalPagesFound)> CompleteMetaOAuthCallbackAsync(
+        string code,
+        string state,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(state))
+            throw new ValidationException("Missing OAuth code or state.");
+
+        string decrypted;
+        try
+        {
+            var padded = state.Replace('-', '+').Replace('_', '/');
+            switch (padded.Length % 4)
+            {
+                case 2: padded += "=="; break;
+                case 3: padded += "="; break;
+            }
+            var encrypted = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(padded));
+            decrypted = _secretProtector.Decrypt(encrypted);
+        }
+        catch
+        {
+            throw new ForbiddenException("Invalid or tampered OAuth state.");
+        }
+
+        var parts = decrypted.Split('|');
+        if (parts.Length != 3 ||
+            !Guid.TryParse(parts[0], out var tenantId) ||
+            !Guid.TryParse(parts[1], out var userId) ||
+            !long.TryParse(parts[2], out var expiresUnix))
+        {
+            throw new ForbiddenException("Malformed OAuth state.");
+        }
+
+        if (DateTimeOffset.FromUnixTimeSeconds(expiresUnix) < DateTimeOffset.UtcNow)
+            throw new ForbiddenException("OAuth session expired. Please try connecting again.");
+
+        _tenantContext.EnableBypass();
+        var isMember = await _db.TenantMembers.AnyAsync(
+            m => m.TenantId == tenantId && m.UserId == userId && m.Status == TenantMemberStatus.Active, ct);
+        if (!isMember)
+            throw new ForbiddenException("Workspace membership is no longer active.");
+
+        _tenantContext.SetContext(tenantId, userId, false, [Permissions.IntegrationsManage]);
+
+        var pages = await _meta.ExchangeCodeAndGetPagesAsync(code, ct);
+        var connected = 0;
+
+        foreach (var page in pages)
+        {
+            try
+            {
+                await ConnectPageAsync(new ConnectMetaPageRequest(page.PageId, page.Name, page.AccessToken, true), ct);
+                connected++;
+            }
+            catch (ValidationException)
+            {
+                // Reached plan's MaxChannels limit; stop adding more pages cleanly
+                break;
+            }
+        }
+
+        return (connected, pages.Count);
     }
 
     public async Task<List<ConnectedChannelDto>> GetChannelsAsync(CancellationToken ct = default)

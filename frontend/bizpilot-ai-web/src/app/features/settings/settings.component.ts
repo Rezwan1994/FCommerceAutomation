@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { ConnectedChannel } from '../../core/models/api.models';
@@ -27,6 +28,17 @@ import { ConnectedChannel } from '../../core/models/api.models';
             Connect via Meta OAuth
           </button>
         </div>
+
+        @if (oauthSuccess()) {
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+            {{ oauthSuccess() }}
+          </div>
+        }
+        @if (oauthError()) {
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+            {{ oauthError() }}
+          </div>
+        }
 
         <div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
           @for (ch of channels(); track ch.id) {
@@ -94,13 +106,26 @@ import { ConnectedChannel } from '../../core/models/api.models';
 })
 export class SettingsComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   readonly auth = inject(AuthService);
 
   channels = signal<ConnectedChannel[]>([]);
   error = signal<string | null>(null);
+  oauthSuccess = signal<string | null>(null);
+  oauthError = signal<string | null>(null);
   pageForm = { externalPageId: '', pageName: '', accessToken: '' };
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe((params) => {
+      if (params['meta_connected'] !== undefined) {
+        this.oauthSuccess.set(`Successfully connected ${params['meta_connected']} Facebook Page(s) via Meta OAuth!`);
+        this.router.navigate([], { replaceUrl: true, queryParams: {} });
+      } else if (params['meta_error']) {
+        this.oauthError.set(params['meta_error']);
+        this.router.navigate([], { replaceUrl: true, queryParams: {} });
+      }
+    });
     this.loadChannels();
   }
 
@@ -110,7 +135,7 @@ export class SettingsComponent implements OnInit {
 
   startMetaOAuth() {
     this.api.getMetaConnectUrl().subscribe((res) => {
-      window.open(res.authorizationUrl, '_blank');
+      window.location.href = res.authorizationUrl;
     });
   }
 
