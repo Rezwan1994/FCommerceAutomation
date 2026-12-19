@@ -9,7 +9,7 @@ import { BrandProfile, GeneratedMarketingContent, Product } from '../../core/mod
   standalone: true,
   imports: [FormsModule, RouterLink],
   template: `
-    <div class="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+    <div class="p-4 sm:p-6 lg:p-8 w-full space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">AI Marketing Studio</h1>

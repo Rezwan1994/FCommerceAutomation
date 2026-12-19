@@ -9,7 +9,7 @@ import { WorkspaceMember } from '../../core/models/api.models';
   standalone: true,
   imports: [FormsModule, DatePipe],
   template: `
-    <div class="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6">
+    <div class="p-4 sm:p-6 lg:p-8 w-full space-y-6">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Team & Role-Based Access Control (RBAC)</h1>
         <p class="text-xs sm:text-sm text-slate-500">Invite Sales Agents, Support Agents, Business Admins, and Marketing Managers</p>

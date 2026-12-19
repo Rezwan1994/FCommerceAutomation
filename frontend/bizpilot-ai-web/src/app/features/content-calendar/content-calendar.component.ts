@@ -9,7 +9,7 @@ import { ConnectedChannel, ContentPost } from '../../core/models/api.models';
   standalone: true,
   imports: [FormsModule, DatePipe],
   template: `
-    <div class="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+    <div class="p-4 sm:p-6 lg:p-8 w-full space-y-6">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Content Calendar & Publishing</h1>
         <p class="text-xs sm:text-sm text-slate-500">Draft → Approval Workflow → Scheduled & Published Facebook Posts</p>

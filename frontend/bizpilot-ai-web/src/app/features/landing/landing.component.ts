@@ -179,7 +179,7 @@ const BN: Content = {
   <div class="bg-slate-50 text-slate-900 min-h-screen scroll-smooth">
     <!-- Header -->
     <header class="sticky top-0 z-40 backdrop-blur bg-white/90 border-b border-slate-200/80">
-      <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 h-16 flex items-center justify-between gap-4">
         <a href="#top" class="flex items-center gap-2.5">
           <img src="qareebai-logo.jpg" alt="QareebAI" class="h-10 w-10 rounded-xl object-cover border border-slate-200 bg-white shadow-xs" />
           <span class="font-bold leading-tight text-slate-900">QareebAI<small class="block text-[10px] font-medium text-slate-500">F-Commerce Automation</small></span>
@@ -207,7 +207,7 @@ const BN: Content = {
 
     <main id="top">
       <!-- Hero -->
-      <section class="max-w-6xl mx-auto px-4 pt-10 pb-10 lg:pt-20 grid lg:grid-cols-2 gap-10 items-center">
+      <section class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 pt-10 pb-10 lg:pt-20 grid lg:grid-cols-2 gap-10 items-center">
         <div>
           <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200/80 px-3 py-1 rounded-full">
             <span class="h-2 w-2 rounded-full bg-cyan-500"></span>{{ c().hero.eyebrow }}
@@ -256,7 +256,7 @@ const BN: Content = {
       </section>
 
       <!-- Banner -->
-      <section class="max-w-6xl mx-auto px-4 py-8">
+      <section class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-8">
         <div class="rounded-3xl bg-gradient-to-br from-[#0B1938] via-[#102552] to-blue-900 text-white p-6 sm:p-8 lg:p-12 grid lg:grid-cols-5 gap-8 items-center shadow-lg">
           <div class="lg:col-span-3">
             <h2 class="text-2xl lg:text-3xl font-bold leading-snug">{{ c().bannerTitle }}</h2>
@@ -274,7 +274,7 @@ const BN: Content = {
       </section>
 
       <!-- Features -->
-      <section id="features" class="max-w-6xl mx-auto px-4 py-14">
+      <section id="features" class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-14">
         <div class="max-w-2xl">
           <p class="text-xs font-bold uppercase tracking-wider text-blue-600">{{ c().featuresEyebrow }}</p>
           <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">{{ c().featuresTitle }}</h2>
@@ -292,7 +292,7 @@ const BN: Content = {
 
       <!-- How it works -->
       <section id="how" class="bg-white border-y border-slate-200/80">
-        <div class="max-w-6xl mx-auto px-4 py-14">
+        <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-14">
           <p class="text-xs font-bold uppercase tracking-wider text-blue-600">{{ c().howEyebrow }}</p>
           <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">{{ c().howTitle }}</h2>
           <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -308,7 +308,7 @@ const BN: Content = {
       </section>
 
       <!-- Pricing -->
-      <section id="pricing" class="max-w-6xl mx-auto px-4 py-14">
+      <section id="pricing" class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-14">
         <div class="max-w-2xl">
           <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">{{ c().pricingTitle }}</h2>
           <p class="mt-2 text-slate-600">{{ c().pricingText }}</p>
@@ -337,7 +337,7 @@ const BN: Content = {
       </section>
 
       <!-- About -->
-      <section class="max-w-6xl mx-auto px-4 pb-14">
+      <section class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 pb-14">
         <div class="rounded-3xl bg-white border border-slate-200/80 shadow-xs p-6 sm:p-8 lg:p-10">
           <h2 class="text-2xl font-extrabold text-slate-900">{{ c().aboutTitle }}</h2>
           <p class="mt-2 text-slate-600 max-w-3xl leading-relaxed">{{ c().aboutText }}</p>
@@ -354,7 +354,7 @@ const BN: Content = {
       </section>
 
       <!-- FAQ -->
-      <section id="faq" class="max-w-3xl mx-auto px-4 pb-14">
+      <section id="faq" class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 pb-14">
         <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-center text-slate-900">{{ c().faqTitle }}</h2>
         <div class="mt-8 space-y-3">
           @for (f of c().faqs; track f.q; let i = $index) {
@@ -373,7 +373,7 @@ const BN: Content = {
 
       <!-- Contact -->
       <section id="contact" class="bg-gradient-to-br from-[#0B1938] to-blue-950 text-white">
-        <div class="max-w-6xl mx-auto px-4 py-14 grid lg:grid-cols-2 gap-10 items-start">
+        <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-14 grid lg:grid-cols-2 gap-10 items-start">
           <div>
             <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">{{ c().contact.title }}</h2>
             <p class="mt-3 text-blue-100 leading-relaxed">{{ c().contact.text }}</p>
@@ -408,7 +408,7 @@ const BN: Content = {
     </main>
 
     <footer class="bg-[#060F24] text-slate-400 text-sm">
-      <div class="max-w-6xl mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-3">
+      <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-6 flex flex-wrap items-center justify-between gap-3">
         <span>© {{ year }} QareebAI · {{ c().footer }}</span>
         <span class="flex gap-4">
           <a href="#features" class="hover:text-white transition">{{ c().nav.features }}</a>
