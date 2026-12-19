@@ -46,6 +46,8 @@ public sealed record ConnectedChannelDto(
     DateTimeOffset? DisconnectedAt);
 
 public sealed record MetaConnectUrlResponse(string AuthorizationUrl, string State);
+public sealed record MetaSelectablePageDto(string PageId, string Name, bool AlreadyConnectedHere);
+public sealed record MetaPendingSelectionResponse(string SelectionKey, int MaxChannels, int CurrentlyConnected, List<MetaSelectablePageDto> Pages);
 
 public sealed record CustomerSummaryDto(
     Guid Id,

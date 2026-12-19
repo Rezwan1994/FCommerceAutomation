@@ -14,6 +14,7 @@ import {
   KnowledgeSource,
   Lead,
   MessageDto,
+  MetaPendingSelection,
   OrderDto,
   Product,
   ProductVariant,
@@ -59,6 +60,12 @@ export class ApiService {
   }
   getMetaConnectUrl() {
     return this.http.get<{ authorizationUrl: string; state: string }>(`${this.base}/integrations/meta/connect`);
+  }
+  getPendingMetaSelection(selectionKey: string) {
+    return this.http.get<MetaPendingSelection>(`${this.base}/integrations/meta/pending/${selectionKey}`);
+  }
+  completeMetaSelection(selectionKey: string, pageIds: string[]) {
+    return this.http.post<ConnectedChannel[]>(`${this.base}/integrations/meta/complete-selection`, { selectionKey, pageIds });
   }
   connectMetaPage(payload: { externalPageId: string; pageName: string; accessToken: string; subscribeWebhook: boolean }) {
     return this.http.post<ConnectedChannel>(`${this.base}/integrations/channels/meta`, payload);

@@ -7,6 +7,7 @@ using BizPilotAI.Domain.Entities;
 using BizPilotAI.Domain.Enums;
 using BizPilotAI.Domain.Exceptions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace BizPilotAI.Application.Modules.Integrations;
 
@@ -17,19 +18,24 @@ public sealed class IntegrationService
     private readonly IMetaGraphClient _meta;
     private readonly ISecretProtector _secretProtector;
     private readonly SubscriptionGuard _subscriptionGuard;
+    private readonly IMemoryCache _cache;
+
+    private sealed record PendingMetaOAuthEntry(Guid TenantId, Guid UserId, List<MetaPageInfo> Pages);
 
     public IntegrationService(
         IApplicationDbContext db,
         IMutableTenantContext tenantContext,
         IMetaGraphClient meta,
         ISecretProtector secretProtector,
-        SubscriptionGuard subscriptionGuard)
+        SubscriptionGuard subscriptionGuard,
+        IMemoryCache cache)
     {
         _db = db;
         _tenantContext = tenantContext;
         _meta = meta;
         _secretProtector = secretProtector;
         _subscriptionGuard = subscriptionGuard;
+        _cache = cache;
     }
 
     public MetaConnectUrlResponse GetMetaOAuthUrl()
@@ -46,7 +52,7 @@ public sealed class IntegrationService
         return new MetaConnectUrlResponse(_meta.BuildOAuthUrl(state), state);
     }
 
-    public async Task<(int ConnectedCount, int TotalPagesFound)> CompleteMetaOAuthCallbackAsync(
+    public async Task<(int ConnectedCount, int TotalPagesFound, string? SelectionKey)> CompleteMetaOAuthCallbackAsync(
         string code,
         string state,
         CancellationToken ct = default)
@@ -92,28 +98,81 @@ public sealed class IntegrationService
         _tenantContext.SetContext(tenantId, userId, false, [Permissions.IntegrationsManage]);
 
         var pages = await _meta.ExchangeCodeAndGetPagesAsync(code, ct);
-        var connected = 0;
+        if (pages.Count == 0)
+            return (0, 0, null);
 
-        foreach (var page in pages)
+        // If the user only has 1 page, auto-connect immediately for 1-click UX
+        if (pages.Count == 1)
         {
-            try
-            {
-                await ConnectPageAsync(new ConnectMetaPageRequest(page.PageId, page.Name, page.AccessToken, true), ct);
-                connected++;
-            }
-            catch (ValidationException)
-            {
-                // Reached plan's MaxChannels limit; stop adding more pages cleanly
-                break;
-            }
-            catch (ConflictException)
-            {
-                // Page already connected to another workspace; skip and continue with remaining pages
-                continue;
-            }
+            await ConnectPageAsync(new ConnectMetaPageRequest(pages[0].PageId, pages[0].Name, pages[0].AccessToken, true), ct);
+            return (1, 1, null);
         }
 
-        return (connected, pages.Count);
+        // Multiple pages returned: let the user choose which page(s) to connect in QareebAI UI
+        var selectionKey = Guid.NewGuid().ToString("N");
+        _cache.Set($"meta_oauth_sel:{selectionKey}", new PendingMetaOAuthEntry(tenantId, userId, pages), TimeSpan.FromMinutes(10));
+        return (0, pages.Count, selectionKey);
+    }
+
+    public async Task<MetaPendingSelectionResponse> GetPendingOAuthSelectionAsync(string selectionKey, CancellationToken ct = default)
+    {
+        if (!_tenantContext.HasPermission(Permissions.IntegrationsManage))
+            throw new ForbiddenException();
+
+        if (!_cache.TryGetValue($"meta_oauth_sel:{selectionKey}", out PendingMetaOAuthEntry? entry) ||
+            entry is null ||
+            entry.TenantId != _tenantContext.TenantId ||
+            entry.UserId != _tenantContext.UserId)
+        {
+            throw new NotFoundException("OAuth selection session", selectionKey);
+        }
+
+        var sub = await _db.TenantSubscriptions.Include(s => s.SubscriptionPlan).FirstOrDefaultAsync(ct);
+        var connectedIds = await _db.ConnectedChannels
+            .Where(c => c.ConnectionStatus == ConnectionStatus.Connected && c.ChannelType == ChannelType.FacebookMessenger)
+            .Select(c => c.ExternalAccountId)
+            .ToListAsync(ct);
+
+        var pageDtos = entry.Pages
+            .Select(p => new MetaSelectablePageDto(p.PageId, p.Name, connectedIds.Contains(p.PageId)))
+            .ToList();
+
+        return new MetaPendingSelectionResponse(
+            selectionKey,
+            sub?.SubscriptionPlan.MaxChannels ?? 1,
+            connectedIds.Count,
+            pageDtos);
+    }
+
+    public async Task<List<ConnectedChannelDto>> CompleteSelectedPagesAsync(CompleteMetaSelectionRequest request, CancellationToken ct = default)
+    {
+        if (!_tenantContext.HasPermission(Permissions.IntegrationsManage))
+            throw new ForbiddenException();
+
+        if (request.PageIds is null || request.PageIds.Count == 0)
+            throw new ValidationException("Please select at least one Facebook Page to connect.");
+
+        if (!_cache.TryGetValue($"meta_oauth_sel:{request.SelectionKey}", out PendingMetaOAuthEntry? entry) ||
+            entry is null ||
+            entry.TenantId != _tenantContext.TenantId ||
+            entry.UserId != _tenantContext.UserId)
+        {
+            throw new NotFoundException("OAuth selection session", request.SelectionKey);
+        }
+
+        var chosen = entry.Pages.Where(p => request.PageIds.Contains(p.PageId)).ToList();
+        if (chosen.Count == 0)
+            throw new ValidationException("Selected pages were not found in your OAuth session.");
+
+        var results = new List<ConnectedChannelDto>();
+        foreach (var page in chosen)
+        {
+            var dto = await ConnectPageAsync(new ConnectMetaPageRequest(page.PageId, page.Name, page.AccessToken, true), ct);
+            results.Add(dto);
+        }
+
+        _cache.Remove($"meta_oauth_sel:{request.SelectionKey}");
+        return results;
     }
 
     public async Task<List<ConnectedChannelDto>> GetChannelsAsync(CancellationToken ct = default)

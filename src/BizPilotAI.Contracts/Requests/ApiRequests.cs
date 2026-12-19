@@ -15,6 +15,7 @@ public sealed record UpdateMemberRoleRequest(string RoleName);
 
 // Integrations (Meta)
 public sealed record ConnectMetaPageRequest(string ExternalPageId, string PageName, string AccessToken, bool SubscribeWebhook = true);
+public sealed record CompleteMetaSelectionRequest(string SelectionKey, List<string> PageIds);
 public sealed record SimulateWebhookMessageRequest(Guid ConnectedChannelId, string SenderExternalId, string SenderName, string MessageText, string? ExternalMessageId = null);
 
 // Inbox & Messaging

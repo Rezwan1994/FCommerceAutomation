@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/auth/auth.service';
-import { ConnectedChannel } from '../../core/models/api.models';
+import { ConnectedChannel, MetaPendingSelection } from '../../core/models/api.models';
 
 @Component({
   selector: 'app-settings',
@@ -102,6 +102,55 @@ import { ConnectedChannel } from '../../core/models/api.models';
         </div>
       }
     </div>
+
+    <!-- Facebook Page Selection Modal (after Meta OAuth returns multiple pages) -->
+    @if (pendingSelection(); as sel) {
+      <div class="fixed inset-0 bg-slate-950/50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+          <div>
+            <h2 class="font-bold text-slate-900 text-lg">Choose Facebook Page(s) to Connect</h2>
+            <p class="text-xs text-slate-500 mt-1">
+              Your plan allows <strong>{{ sel.maxChannels }}</strong> connected page(s) ({{ sel.currentlyConnected }} currently active). Select which page you want to connect:
+            </p>
+          </div>
+
+          <div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden max-h-64 overflow-y-auto">
+            @for (p of sel.pages; track p.pageId) {
+              <label class="flex items-center justify-between p-3.5 hover:bg-slate-50 cursor-pointer">
+                <div>
+                  <div class="font-semibold text-sm text-slate-900">{{ p.name }}</div>
+                  <div class="text-xs text-slate-400 font-mono">ID: {{ p.pageId }}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  @if (p.alreadyConnectedHere) {
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Connected</span>
+                  }
+                  <input
+                    type="checkbox"
+                    [checked]="selectedPageIds().includes(p.pageId)"
+                    (change)="toggleSelectedPage(p.pageId)"
+                    class="h-4 w-4 accent-emerald-600" />
+                </div>
+              </label>
+            }
+          </div>
+
+          @if (selectionError()) {
+            <div class="text-xs text-rose-700 bg-rose-50 p-2.5 rounded-lg">{{ selectionError() }}</div>
+          }
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button (click)="pendingSelection.set(null)" class="px-4 py-2 text-sm text-slate-600 cursor-pointer">Cancel</button>
+            <button
+              (click)="confirmPageSelection()"
+              [disabled]="selecting() || selectedPageIds().length === 0"
+              class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold disabled:opacity-50 cursor-pointer">
+              {{ selecting() ? 'Connecting...' : 'Connect Selected (' + selectedPageIds().length + ')' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
   `
 })
 export class SettingsComponent implements OnInit {
@@ -114,11 +163,26 @@ export class SettingsComponent implements OnInit {
   error = signal<string | null>(null);
   oauthSuccess = signal<string | null>(null);
   oauthError = signal<string | null>(null);
+  pendingSelection = signal<MetaPendingSelection | null>(null);
+  selectedPageIds = signal<string[]>([]);
+  selectionError = signal<string | null>(null);
+  selecting = signal(false);
   pageForm = { externalPageId: '', pageName: '', accessToken: '' };
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {
-      if (params['meta_connected'] !== undefined) {
+      if (params['meta_select']) {
+        const key = params['meta_select'];
+        this.router.navigate([], { replaceUrl: true, queryParams: {} });
+        this.api.getPendingMetaSelection(key).subscribe({
+          next: (res) => {
+            this.pendingSelection.set(res);
+            this.selectedPageIds.set([]);
+            this.selectionError.set(null);
+          },
+          error: (e) => this.oauthError.set(e?.error?.message ?? 'OAuth page selection session expired. Please try again.')
+        });
+      } else if (params['meta_connected'] !== undefined) {
         this.oauthSuccess.set(`Successfully connected ${params['meta_connected']} Facebook Page(s) via Meta OAuth!`);
         this.router.navigate([], { replaceUrl: true, queryParams: {} });
       } else if (params['meta_error']) {
@@ -127,6 +191,30 @@ export class SettingsComponent implements OnInit {
       }
     });
     this.loadChannels();
+  }
+
+  toggleSelectedPage(pageId: string) {
+    const cur = this.selectedPageIds();
+    this.selectedPageIds.set(cur.includes(pageId) ? cur.filter((id) => id !== pageId) : [...cur, pageId]);
+  }
+
+  confirmPageSelection() {
+    const sel = this.pendingSelection();
+    if (!sel || this.selectedPageIds().length === 0) return;
+    this.selecting.set(true);
+    this.selectionError.set(null);
+    this.api.completeMetaSelection(sel.selectionKey, this.selectedPageIds()).subscribe({
+      next: (connected) => {
+        this.selecting.set(false);
+        this.pendingSelection.set(null);
+        this.oauthSuccess.set(`Successfully connected ${connected.length} Facebook Page(s)!`);
+        this.loadChannels();
+      },
+      error: (e) => {
+        this.selecting.set(false);
+        this.selectionError.set(e?.error?.message ?? 'Could not connect selected page(s).');
+      }
+    });
   }
 
   loadChannels() {

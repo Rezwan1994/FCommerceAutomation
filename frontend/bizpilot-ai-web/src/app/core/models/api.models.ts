@@ -48,6 +48,19 @@ export interface ConnectedChannel {
   disconnectedAt?: string;
 }
 
+export interface MetaSelectablePage {
+  pageId: string;
+  name: string;
+  alreadyConnectedHere: boolean;
+}
+
+export interface MetaPendingSelection {
+  selectionKey: string;
+  maxChannels: number;
+  currentlyConnected: number;
+  pages: MetaSelectablePage[];
+}
+
 export interface CustomerSummary {
   id: string;
   displayName: string;

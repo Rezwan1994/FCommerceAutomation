@@ -59,10 +59,14 @@ public sealed class IntegrationsController : ControllerBase
 
         try
         {
-            var (connectedCount, totalFound) = await _integrations.CompleteMetaOAuthCallbackAsync(code, state, ct);
+            var (connectedCount, totalFound, selectionKey) = await _integrations.CompleteMetaOAuthCallbackAsync(code, state, ct);
             if (totalFound == 0)
             {
                 return Redirect($"{frontendUrl}/settings?meta_error={Uri.EscapeDataString("No manageable Facebook Pages were returned by Meta.")}");
+            }
+            if (!string.IsNullOrWhiteSpace(selectionKey))
+            {
+                return Redirect($"{frontendUrl}/settings?meta_select={Uri.EscapeDataString(selectionKey)}");
             }
             return Redirect($"{frontendUrl}/settings?meta_connected={connectedCount}");
         }
@@ -72,6 +76,14 @@ public sealed class IntegrationsController : ControllerBase
             return Redirect($"{frontendUrl}/settings?meta_error={Uri.EscapeDataString(detail)}");
         }
     }
+
+    [HttpGet("meta/pending/{selectionKey}")]
+    public async Task<ActionResult<MetaPendingSelectionResponse>> GetPendingSelection(string selectionKey, CancellationToken ct)
+        => Ok(await _integrations.GetPendingOAuthSelectionAsync(selectionKey, ct));
+
+    [HttpPost("meta/complete-selection")]
+    public async Task<ActionResult<List<ConnectedChannelDto>>> CompleteSelection([FromBody] CompleteMetaSelectionRequest request, CancellationToken ct)
+        => Ok(await _integrations.CompleteSelectedPagesAsync(request, ct));
 
     [HttpGet("channels")]
     public async Task<ActionResult<List<ConnectedChannelDto>>> GetChannels(CancellationToken ct)
