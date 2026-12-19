@@ -16,6 +16,7 @@ public sealed class MetaOptions
     public string WebhookVerifyToken { get; set; } = "bizpilot_meta_verify_token_change_me";
     public string GraphApiVersion { get; set; } = "v22.0";
     public string OAuthRedirectUri { get; set; } = "http://localhost:5080/api/v1/integrations/meta/callback";
+    public string OAuthScopes { get; set; } = "pages_show_list,pages_messaging,pages_manage_metadata,pages_read_engagement";
 }
 
 public sealed class MetaGraphClient : IMetaGraphClient
@@ -33,7 +34,7 @@ public sealed class MetaGraphClient : IMetaGraphClient
 
     public string BuildOAuthUrl(string state)
     {
-        var scopes = "pages_show_list,pages_messaging,pages_manage_metadata,pages_read_engagement,pages_manage_posts";
+        var scopes = _options.OAuthScopes;
         return $"https://www.facebook.com/{_options.GraphApiVersion}/dialog/oauth" +
                $"?client_id={Uri.EscapeDataString(_options.AppId)}" +
                $"&redirect_uri={Uri.EscapeDataString(_options.OAuthRedirectUri)}" +
