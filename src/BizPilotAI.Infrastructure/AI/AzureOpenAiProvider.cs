@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
@@ -28,6 +29,10 @@ public sealed class AzureOpenAiProvider : IAiProvider
     private readonly HttpClient _http;
     private readonly AzureOpenAiOptions _options;
     private readonly ILogger<AzureOpenAiProvider> _logger;
+
+    private static readonly ConcurrentDictionary<string, (string DataUrl, DateTimeOffset ExpiresAt)> ImageCache = new();
+    private static readonly HttpClient ImageFetchClient = new() { Timeout = TimeSpan.FromSeconds(8) };
+    private const int MaxImageBytes = 5 * 1024 * 1024;
 
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
@@ -67,10 +72,31 @@ public sealed class AzureOpenAiProvider : IAiProvider
             ? $"{endpoint}/chat/completions"
             : $"{endpoint}/openai/deployments/{Uri.EscapeDataString(_options.ChatDeployment)}/chat/completions?api-version={Uri.EscapeDataString(_options.ApiVersion)}";
 
-        var messagesPayload = request.Messages.Select(m =>
+        var messagesPayload = new List<Dictionary<string, object?>>(request.Messages.Count);
+        foreach (var m in request.Messages)
         {
             var dict = new Dictionary<string, object?> { ["role"] = m.Role };
-            if (m.Content is not null) dict["content"] = m.Content;
+            if (m.Role == "user" && !string.IsNullOrWhiteSpace(m.ImageUrl))
+            {
+                var visionUrl = await ResolveImageUrlForVisionAsync(m.ImageUrl, ct);
+                if (!string.IsNullOrWhiteSpace(visionUrl))
+                {
+                    dict["content"] = new object[]
+                    {
+                        new { type = "text", text = string.IsNullOrWhiteSpace(m.Content) ? "Please identify this product." : m.Content },
+                        new { type = "image_url", image_url = new { url = visionUrl, detail = "auto" } }
+                    };
+                }
+                else if (m.Content is not null)
+                {
+                    dict["content"] = m.Content;
+                }
+            }
+            else if (m.Content is not null)
+            {
+                dict["content"] = m.Content;
+            }
+
             if (m.ToolCallId is not null) dict["tool_call_id"] = m.ToolCallId;
             if (m.Name is not null) dict["name"] = m.Name;
             if (m.ToolCalls is { Count: > 0 })
@@ -82,8 +108,8 @@ public sealed class AzureOpenAiProvider : IAiProvider
                     function = new { name = tc.Name, arguments = tc.ArgumentsJson }
                 }).ToList();
             }
-            return dict;
-        }).ToList();
+            messagesPayload.Add(dict);
+        }
 
         var isReasoning = IsReasoningFamily(_options.ChatDeployment);
         var body = new Dictionary<string, object?>
@@ -343,5 +369,62 @@ public sealed class AzureOpenAiProvider : IAiProvider
         return new AiCompletionResult(
             "আসসালামু আলাইকুম! আমাদের পেজে স্বাগতম। আমি আপনাকে প্রোডাক্টের দাম, স্টক, ডেলিভারি চার্জ (ঢাকায় ৳৭০, ঢাকার বাইরে ৳১৩০) বা অর্ডার স্ট্যাটাস জানতে সাহায্য করতে পারি। কোন প্রোডাক্টটি খুঁজছেন?",
             [], "stop", ProviderName, ModelName, 140, 60, 0.0002m);
+    }
+
+    private async Task<string?> ResolveImageUrlForVisionAsync(string imageUrl, CancellationToken ct)
+    {
+        if (imageUrl.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase))
+            return imageUrl;
+
+        if (!Uri.TryCreate(imageUrl, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+            return null;
+
+        var now = DateTimeOffset.UtcNow;
+        if (ImageCache.TryGetValue(imageUrl, out var cached) && cached.ExpiresAt > now)
+            return cached.DataUrl;
+
+        try
+        {
+            using var resp = await ImageFetchClient.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, ct);
+            if (!resp.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("Could not download customer image ({Status}) for Vision: {Host}", resp.StatusCode, uri.Host);
+                return uri.Scheme == Uri.UriSchemeHttps ? imageUrl : null;
+            }
+
+            if (resp.Content.Headers.ContentLength is > MaxImageBytes)
+            {
+                _logger.LogWarning("Customer image exceeds {MaxBytes} bytes limit, skipping Vision.", MaxImageBytes);
+                return null;
+            }
+
+            var bytes = await resp.Content.ReadAsByteArrayAsync(ct);
+            if (bytes.Length == 0 || bytes.Length > MaxImageBytes)
+                return null;
+
+            var mediaType = resp.Content.Headers.ContentType?.MediaType;
+            if (string.IsNullOrWhiteSpace(mediaType) || !mediaType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+                mediaType = "image/jpeg";
+
+            var dataUrl = $"data:{mediaType};base64,{Convert.ToBase64String(bytes)}";
+
+            if (ImageCache.Count > 100)
+            {
+                foreach (var kv in ImageCache)
+                {
+                    if (kv.Value.ExpiresAt <= now)
+                        ImageCache.TryRemove(kv.Key, out _);
+                }
+            }
+
+            ImageCache[imageUrl] = (dataUrl, now.AddMinutes(5));
+            return dataUrl;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed downloading customer image for Vision from {Host}", uri.Host);
+            return uri.Scheme == Uri.UriSchemeHttps ? imageUrl : null;
+        }
     }
 }

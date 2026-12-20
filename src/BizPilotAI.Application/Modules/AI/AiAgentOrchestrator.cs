@@ -145,6 +145,7 @@ public sealed class AiAgentOrchestrator
         Guid? agentId = null,
         Guid? conversationId = null,
         Guid? customerId = null,
+        string? attachmentUrl = null,
         CancellationToken ct = default)
     {
         var agent = agentId.HasValue
@@ -193,6 +194,7 @@ public sealed class AiAgentOrchestrator
             4. Escalate payment disputes, refunds, or sensitive requests immediately by calling assign_human_agent.
             5. Use Bangladeshi Taka (৳ / BDT) for all prices. Match the customer's language (Bangla, Banglish, or English).
             6. When a product has an imageUrl, the platform automatically sends the product photo attachment to the customer—do not paste raw URLs in your text reply.
+            7. If the customer sends a product photo, inspect the image carefully (product type, color, pattern, style, visible text/brand), then call search_products with descriptive English/Bangla keywords to find matching items in our catalog and reply with real price and stock. Never guess prices or claim a match if it is not in our catalog.
             """;
 
         var systemPrompt = $"{agent.SystemPrompt}\n\nPreferred Language: {agent.Language}. Brand Tone: {agent.Tone}.\n{safetyRules}{kbSection}";
@@ -208,16 +210,24 @@ public sealed class AiAgentOrchestrator
                 .Take(8)
                 .ToListAsync(ct);
 
-            foreach (var msg in recent.OrderBy(m => m.CreatedAt))
+            var ordered = recent.OrderBy(m => m.CreatedAt).ToList();
+            var latestImageIds = ordered
+                .Where(m => m.Direction == MessageDirection.Inbound && m.MessageType == MessageType.Image && !string.IsNullOrWhiteSpace(m.AttachmentUrl))
+                .TakeLast(2)
+                .Select(m => m.Id)
+                .ToHashSet();
+
+            foreach (var msg in ordered)
             {
                 var role = msg.Direction == MessageDirection.Inbound ? "user" : "assistant";
-                messages.Add(new AiChatMessage(role, msg.Content));
+                var imgUrl = latestImageIds.Contains(msg.Id) ? msg.AttachmentUrl : null;
+                messages.Add(new AiChatMessage(role, msg.Content, ImageUrl: imgUrl));
             }
         }
 
         if (messages.LastOrDefault()?.Role != "user" || messages.LastOrDefault()?.Content != customerMessage)
         {
-            messages.Add(new AiChatMessage("user", customerMessage));
+            messages.Add(new AiChatMessage("user", customerMessage, ImageUrl: attachmentUrl));
         }
 
         var toolsInvoked = new List<string>();

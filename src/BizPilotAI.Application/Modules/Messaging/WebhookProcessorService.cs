@@ -248,7 +248,12 @@ public sealed class WebhookProcessorService
             {
                 try
                 {
-                    var aiReply = await _ai.GenerateReplyAsync(text, conversationId: conv.Id, customerId: customer.Id, ct: ct);
+                    var aiReply = await _ai.GenerateReplyAsync(
+                        text,
+                        conversationId: conv.Id,
+                        customerId: customer.Id,
+                        attachmentUrl: msgType == MessageType.Image ? attachmentUrl : null,
+                        ct: ct);
 
                     if (!string.IsNullOrWhiteSpace(aiReply.Reply))
                     {

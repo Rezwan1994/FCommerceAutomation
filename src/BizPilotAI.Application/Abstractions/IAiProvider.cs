@@ -5,7 +5,8 @@ public sealed record AiChatMessage(
     string? Content,
     string? ToolCallId = null,
     string? Name = null,
-    List<AiToolCall>? ToolCalls = null);
+    List<AiToolCall>? ToolCalls = null,
+    string? ImageUrl = null);
 
 public sealed record AiToolDefinition(
     string Name,
