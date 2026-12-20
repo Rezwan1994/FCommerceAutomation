@@ -90,7 +90,7 @@ public sealed class MetaGraphClient : IMetaGraphClient
         return response.IsSuccessStatusCode;
     }
 
-    public async Task<MetaSendResult> SendMessengerTextAsync(string pageAccessToken, string recipientExternalId, string text, CancellationToken ct = default)
+    public async Task<MetaSendResult> SendMessengerTextAsync(string pageAccessToken, string recipientExternalId, string text, CancellationToken ct = default, List<string>? quickReplies = null)
     {
         if (pageAccessToken.StartsWith("DEMO_", StringComparison.OrdinalIgnoreCase))
         {
@@ -98,11 +98,24 @@ public sealed class MetaGraphClient : IMetaGraphClient
         }
 
         var url = $"https://graph.facebook.com/{_options.GraphApiVersion}/me/messages?access_token={Uri.EscapeDataString(pageAccessToken)}";
+        object messageObj = quickReplies is { Count: > 0 }
+            ? new
+            {
+                text,
+                quick_replies = quickReplies.Take(13).Select(q => new
+                {
+                    content_type = "text",
+                    title = q.Length > 20 ? q[..20] : q,
+                    payload = q
+                }).ToList()
+            }
+            : new { text };
+
         var payload = new
         {
             messaging_type = "RESPONSE",
             recipient = new { id = recipientExternalId },
-            message = new { text }
+            message = messageObj
         };
 
         using var response = await _http.PostAsJsonAsync(url, payload, ct);
@@ -171,6 +184,83 @@ public sealed class MetaGraphClient : IMetaGraphClient
         {
             _logger.LogWarning("Meta Carousel API failed ({Status}): {Body}", (int)response.StatusCode, body);
             return new MetaSendResult(false, null, $"Meta Carousel API returned {(int)response.StatusCode}");
+        }
+
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            var mid = doc.RootElement.TryGetProperty("message_id", out var midProp) ? midProp.GetString() : null;
+            return new MetaSendResult(true, mid, null);
+        }
+        catch
+        {
+            return new MetaSendResult(true, null, null);
+        }
+    }
+
+    public async Task<MetaSendResult> SendMessengerOrderReceiptAsync(string pageAccessToken, string recipientExternalId, MetaOrderReceipt receipt, CancellationToken ct = default)
+    {
+        if (pageAccessToken.StartsWith("DEMO_", StringComparison.OrdinalIgnoreCase))
+            return new MetaSendResult(true, $"demo_receipt_{Guid.NewGuid():N}", null);
+
+        var url = $"https://graph.facebook.com/{_options.GraphApiVersion}/me/messages?access_token={Uri.EscapeDataString(pageAccessToken)}";
+        var element = new Dictionary<string, object?>
+        {
+            ["title"] = receipt.ProductName.Length > 80 ? receipt.ProductName[..80] : receipt.ProductName,
+            ["subtitle"] = $"Order #{receipt.OrderNumber}",
+            ["quantity"] = Math.Max(1, receipt.Quantity),
+            ["price"] = receipt.UnitPrice,
+            ["currency"] = "BDT"
+        };
+        if (!string.IsNullOrWhiteSpace(receipt.ProductImageUrl))
+        {
+            element["image_url"] = ResolvePublicAssetUrl(receipt.ProductImageUrl);
+        }
+
+        var payload = new
+        {
+            messaging_type = "RESPONSE",
+            recipient = new { id = recipientExternalId },
+            message = new
+            {
+                attachment = new
+                {
+                    type = "template",
+                    payload = new
+                    {
+                        template_type = "receipt",
+                        recipient_name = string.IsNullOrWhiteSpace(receipt.CustomerName) ? "Valued Customer" : receipt.CustomerName,
+                        order_number = receipt.OrderNumber,
+                        currency = "BDT",
+                        payment_method = string.IsNullOrWhiteSpace(receipt.PaymentMethod) ? "Cash on Delivery" : receipt.PaymentMethod,
+                        timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(),
+                        address = new
+                        {
+                            street_1 = string.IsNullOrWhiteSpace(receipt.StreetAddress) ? "Bangladesh" : receipt.StreetAddress,
+                            city = string.IsNullOrWhiteSpace(receipt.District) ? "Dhaka" : receipt.District,
+                            postal_code = "1000",
+                            state = string.IsNullOrWhiteSpace(receipt.District) ? "Dhaka" : receipt.District,
+                            country = "BD"
+                        },
+                        summary = new
+                        {
+                            subtotal = receipt.SubTotal,
+                            shipping_cost = receipt.DeliveryCharge,
+                            total_cost = receipt.TotalAmount
+                        },
+                        elements = new[] { element }
+                    }
+                }
+            }
+        };
+
+        using var response = await _http.PostAsJsonAsync(url, payload, ct);
+        var body = await response.Content.ReadAsStringAsync(ct);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            _logger.LogWarning("Meta Receipt API failed ({Status}): {Body}", (int)response.StatusCode, body);
+            return new MetaSendResult(false, null, $"Meta Receipt API returned {(int)response.StatusCode}");
         }
 
         try

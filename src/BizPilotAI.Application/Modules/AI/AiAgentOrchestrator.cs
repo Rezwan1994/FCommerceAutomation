@@ -195,6 +195,7 @@ public sealed class AiAgentOrchestrator
             5. Use Bangladeshi Taka (৳ / BDT) for all prices. Match the customer's language (Bangla, Banglish, or English).
             6. When a product has an imageUrl, the platform automatically sends the product photo attachment to the customer—do not paste raw URLs in your text reply.
             7. If the customer sends a product photo, inspect the image carefully (product type, color, pattern, style, visible text/brand), then call search_products with descriptive English/Bangla keywords to find matching items in our catalog and reply with real price and stock. Never guess prices or claim a match if it is not in our catalog.
+            8. When collecting order details, ask cleanly with a short structured bullet list (Name, Phone, Delivery Address/District, Payment Method) instead of a long paragraph.
             """;
 
         var systemPrompt = $"{agent.SystemPrompt}\n\nPreferred Language: {agent.Language}. Brand Tone: {agent.Tone}.\n{safetyRules}{kbSection}";
@@ -232,6 +233,7 @@ public sealed class AiAgentOrchestrator
 
         var toolsInvoked = new List<string>();
         var matchedAttachments = new List<AiAttachmentDto>();
+        AiOrderReceiptDto? createdOrderReceipt = null;
         var escalated = false;
         var totalInputTokens = 0;
         var totalOutputTokens = 0;
@@ -258,8 +260,9 @@ public sealed class AiAgentOrchestrator
             foreach (var tc in result.ToolCalls)
             {
                 toolsInvoked.Add(tc.Name);
-                var (toolOutput, didEscalate) = await ExecuteAuthorizedToolAsync(tc, conversationId, customerId, matchedAttachments, ct);
+                var (toolOutput, didEscalate, orderReceipt) = await ExecuteAuthorizedToolAsync(tc, conversationId, customerId, matchedAttachments, ct);
                 if (didEscalate) escalated = true;
+                if (orderReceipt is not null) createdOrderReceipt = orderReceipt;
 
                 messages.Add(new AiChatMessage("tool", toolOutput, ToolCallId: tc.Id, Name: tc.Name));
             }
@@ -285,6 +288,8 @@ public sealed class AiAgentOrchestrator
         });
         await _db.SaveChangesAsync(ct);
 
+        var quickReplies = InferQuickReplies(finalReply, createdOrderReceipt is not null || escalated);
+
         return new AiTestResponse(
             finalReply,
             escalated,
@@ -294,10 +299,30 @@ public sealed class AiAgentOrchestrator
             _aiProvider.ModelName,
             totalInputTokens,
             totalOutputTokens,
-            matchedAttachments.DistinctBy(a => a.ImageUrl).Take(3).ToList());
+            matchedAttachments.DistinctBy(a => a.ImageUrl).Take(3).ToList(),
+            quickReplies,
+            createdOrderReceipt);
     }
 
-    private async Task<(string OutputJson, bool Escalated)> ExecuteAuthorizedToolAsync(
+    private static List<string>? InferQuickReplies(string reply, bool suppress)
+    {
+        if (suppress || string.IsNullOrWhiteSpace(reply))
+            return null;
+
+        var lower = reply.ToLowerInvariant();
+        if (lower.Contains("bkash") || lower.Contains("nagad") || lower.Contains("payment") || lower.Contains("পেমেন্ট") || lower.Contains("cod"))
+            return ["Cash on Delivery", "bKash", "Nagad"];
+
+        if (lower.Contains("ঢাকার ভেতরে") || lower.Contains("ঢাকার বাইরে") || lower.Contains("inside dhaka") || lower.Contains("outside dhaka") || lower.Contains("district") || lower.Contains("জেলা"))
+            return ["ঢাকার ভেতরে (৳৭০)", "ঢাকার বাইরে (৳১৩০)"];
+
+        if (lower.Contains("confirm") || lower.Contains("কনফার্ম"))
+            return ["✅ Confirm Order"];
+
+        return null;
+    }
+
+    private async Task<(string OutputJson, bool Escalated, AiOrderReceiptDto? OrderReceipt)> ExecuteAuthorizedToolAsync(
         AiToolCall call,
         Guid? conversationId,
         Guid? customerId,
@@ -343,20 +368,20 @@ public sealed class AiAgentOrchestrator
                         availableSizes = p.Variants.Where(v => v.AvailableQuantity > 0 && !string.IsNullOrWhiteSpace(v.Size)).Select(v => v.Size).Distinct().ToList(),
                         variants = p.Variants.Select(v => new { v.Id, v.Sku, v.Size, v.Color, v.AvailableQuantity })
                     });
-                    return (JsonSerializer.Serialize(compact), false);
+                    return (JsonSerializer.Serialize(compact), false, null);
                 }
 
                 case "get_product_details":
                 {
                     if (!Guid.TryParse(GetStr(root, "product_id"), out var pid))
-                        return ("""{"error":"Invalid product_id"}""", false);
+                        return ("""{"error":"Invalid product_id"}""", false, null);
                     var product = await _catalog.GetProductByIdAsync(pid, ct);
                     if (!string.IsNullOrWhiteSpace(product.ImageUrl))
                     {
                         var effPrice = product.DiscountPrice ?? product.Price;
                         matchedAttachments.Add(new AiAttachmentDto(product.Name, product.ImageUrl, $"৳{effPrice:N0} · Stock: {product.TotalAvailableStock}"));
                     }
-                    return (JsonSerializer.Serialize(product), false);
+                    return (JsonSerializer.Serialize(product), false, null);
                 }
 
                 case "check_inventory":
@@ -372,14 +397,14 @@ public sealed class AiAgentOrchestrator
                         availableQuantity = v.AvailableQuantity,
                         price = v.PriceOverride ?? p.DiscountPrice ?? p.Price
                     })).Take(12);
-                    return (JsonSerializer.Serialize(stockInfo), false);
+                    return (JsonSerializer.Serialize(stockInfo), false, null);
                 }
 
                 case "get_order_status":
                 {
                     var orderNumber = GetStr(root, "order_number") ?? "";
                     var order = await _orders.GetOrderByNumberAsync(orderNumber, ct);
-                    if (order is null) return ("""{"found":false,"message":"Order not found"}""", false);
+                    if (order is null) return ("""{"found":false,"message":"Order not found"}""", false, null);
                     return (JsonSerializer.Serialize(new
                     {
                         found = true,
@@ -389,7 +414,7 @@ public sealed class AiAgentOrchestrator
                         order.PaymentMethod,
                         order.PaymentStatus,
                         order.CreatedAt
-                    }), false);
+                    }), false, null);
                 }
 
                 case "create_lead":
@@ -406,36 +431,61 @@ public sealed class AiAgentOrchestrator
                         GetStr(root, "notes"),
                         DateTimeOffset.UtcNow.AddDays(1)),
                         bypassPermissionCheck: true, ct: ct);
-                    return (JsonSerializer.Serialize(new { success = true, leadId = lead.Id }), false);
+                    return (JsonSerializer.Serialize(new { success = true, leadId = lead.Id }), false, null);
                 }
 
                 case "create_order":
                 {
                     if (!Guid.TryParse(GetStr(root, "product_id"), out var pid))
-                        return ("""{"error":"Valid product_id required"}""", false);
+                        return ("""{"error":"Valid product_id required"}""", false, null);
                     Guid? vid = Guid.TryParse(GetStr(root, "product_variant_id"), out var vGuid) ? vGuid : null;
                     var qty = root.TryGetProperty("quantity", out var qp) ? qp.GetInt32() : 1;
                     var district = GetStr(root, "district") ?? "Dhaka";
                     var deliveryCharge = district.Equals("Dhaka", StringComparison.OrdinalIgnoreCase) ? 70m : 130m;
+                    var fullName = GetStr(root, "full_name") ?? "Customer";
+                    var addressLine = GetStr(root, "address_line") ?? "";
+                    var area = GetStr(root, "area") ?? "";
+                    var paymentMethod = GetStr(root, "payment_method") ?? "Cod";
 
                     var order = await _orders.CreateOrderAsync(new CreateOrderRequest(
                         customerId,
                         conversationId,
                         [new CreateOrderItemRequest(pid, vid, qty)],
                         new ShippingAddressDto(
-                            GetStr(root, "full_name") ?? "Customer",
+                            fullName,
                             GetStr(root, "phone_number") ?? "",
                             district,
-                            GetStr(root, "area") ?? "",
-                            GetStr(root, "address_line") ?? ""),
+                            area,
+                            addressLine),
                         deliveryCharge,
                         0m,
-                        GetStr(root, "payment_method") ?? "Cod",
+                        paymentMethod,
                         GetStr(root, "payment_reference"),
                         "Created via AI Sales Assistant"),
                         bypassPermissionCheck: true, ct: ct);
 
-                    return (JsonSerializer.Serialize(new { success = true, order.OrderNumber, order.TotalAmount, order.Status }), false);
+                    var productImageUrl = await _db.Products
+                        .Where(p => p.Id == pid)
+                        .Select(p => p.ImageUrl)
+                        .FirstOrDefaultAsync(ct);
+
+                    var firstItem = order.Items.FirstOrDefault();
+                    var street = string.Join(", ", new[] { addressLine, area }.Where(s => !string.IsNullOrWhiteSpace(s)));
+                    var receipt = new AiOrderReceiptDto(
+                        order.OrderNumber,
+                        fullName,
+                        firstItem?.ProductNameSnapshot ?? "Ordered Product",
+                        productImageUrl,
+                        firstItem?.Quantity ?? Math.Max(1, qty),
+                        firstItem?.UnitPrice ?? order.SubTotal,
+                        order.SubTotal,
+                        order.DeliveryCharge,
+                        order.TotalAmount,
+                        order.PaymentMethod,
+                        string.IsNullOrWhiteSpace(street) ? district : street,
+                        district);
+
+                    return (JsonSerializer.Serialize(new { success = true, order.OrderNumber, order.TotalAmount, order.Status }), false, receipt);
                 }
 
                 case "assign_human_agent":
@@ -458,7 +508,7 @@ public sealed class AiAgentOrchestrator
                             await _db.SaveChangesAsync(ct);
                         }
                     }
-                    return (JsonSerializer.Serialize(new { escalated = true, reason }), true);
+                    return (JsonSerializer.Serialize(new { escalated = true, reason }), true, null);
                 }
 
                 case "add_customer_note":
@@ -475,17 +525,17 @@ public sealed class AiAgentOrchestrator
                         });
                         await _db.SaveChangesAsync(ct);
                     }
-                    return ("""{"saved":true}""", false);
+                    return ("""{"saved":true}""", false, null);
                 }
 
                 default:
-                    return ($$"""{"error":"Unknown tool {{call.Name}}"}""", false);
+                    return ($$"""{"error":"Unknown tool {{call.Name}}"}""", false, null);
             }
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "AI tool execution failed for {Tool}", call.Name);
-            return (JsonSerializer.Serialize(new { error = ex.Message }), false);
+            return (JsonSerializer.Serialize(new { error = ex.Message }), false, null);
         }
     }
 

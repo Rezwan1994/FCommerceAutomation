@@ -8,14 +8,29 @@ public sealed record MetaPublishResult(bool Success, string? ExternalPostId, str
 
 public sealed record MetaCarouselCard(string Title, string? Subtitle, string ImageUrl);
 
+public sealed record MetaOrderReceipt(
+    string OrderNumber,
+    string CustomerName,
+    string ProductName,
+    string? ProductImageUrl,
+    int Quantity,
+    decimal UnitPrice,
+    decimal SubTotal,
+    decimal DeliveryCharge,
+    decimal TotalAmount,
+    string PaymentMethod,
+    string StreetAddress,
+    string District);
+
 public interface IMetaGraphClient
 {
     string BuildOAuthUrl(string state);
     Task<List<MetaPageInfo>> ExchangeCodeAndGetPagesAsync(string code, CancellationToken cancellationToken = default);
     Task<bool> SubscribePageToWebhooksAsync(string pageId, string pageAccessToken, CancellationToken cancellationToken = default);
-    Task<MetaSendResult> SendMessengerTextAsync(string pageAccessToken, string recipientExternalId, string text, CancellationToken cancellationToken = default);
+    Task<MetaSendResult> SendMessengerTextAsync(string pageAccessToken, string recipientExternalId, string text, CancellationToken cancellationToken = default, List<string>? quickReplies = null);
     Task<MetaSendResult> SendMessengerImageAsync(string pageAccessToken, string recipientExternalId, string imageUrl, CancellationToken cancellationToken = default);
     Task<MetaSendResult> SendMessengerCarouselAsync(string pageAccessToken, string recipientExternalId, List<MetaCarouselCard> cards, CancellationToken cancellationToken = default);
+    Task<MetaSendResult> SendMessengerOrderReceiptAsync(string pageAccessToken, string recipientExternalId, MetaOrderReceipt receipt, CancellationToken cancellationToken = default);
     Task<MetaPublishResult> PublishPagePostAsync(string pageId, string pageAccessToken, string message, string? imageUrl, CancellationToken cancellationToken = default);
     string ResolvePublicAssetUrl(string assetUrl);
     bool ValidateWebhookSignature(string rawPayload, string? signatureHeader);

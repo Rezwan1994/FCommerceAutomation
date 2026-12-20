@@ -84,6 +84,7 @@ public sealed class WebhookIngestionService
                         var eventPayload = msgEvent.GetRawText();
                         var eventKey = ExtractMessengerEventKey(pageId, msgEvent, eventPayload);
                         var eventType = msgEvent.TryGetProperty("message", out _) ? "messenger.message"
+                            : msgEvent.TryGetProperty("postback", out _) ? "messenger.postback"
                             : msgEvent.TryGetProperty("delivery", out _) ? "messenger.delivery"
                             : msgEvent.TryGetProperty("read", out _) ? "messenger.read"
                             : "messenger.event";

@@ -88,7 +88,7 @@ public sealed class WebhookProcessorService
                 return;
             }
 
-            if (evt.EventType != "messenger.message")
+            if (evt.EventType is not ("messenger.message" or "messenger.postback"))
             {
                 evt.ProcessingStatus = WebhookProcessingStatus.Processed;
                 evt.ProcessedAt = DateTimeOffset.UtcNow;
@@ -99,8 +99,11 @@ public sealed class WebhookProcessorService
             using var doc = JsonDocument.Parse(evt.PayloadJson);
             var root = doc.RootElement;
 
+            JsonElement msgObj = default;
+            var hasMessageObj = root.TryGetProperty("message", out msgObj);
+
             // Ignore echo messages sent by the page itself
-            if (root.TryGetProperty("message", out var msgObj) &&
+            if (hasMessageObj &&
                 msgObj.TryGetProperty("is_echo", out var isEcho) &&
                 isEcho.ValueKind == JsonValueKind.True)
             {
@@ -115,20 +118,35 @@ public sealed class WebhookProcessorService
                 ? sn.GetString()!
                 : $"Messenger User {senderId[^Math.Min(4, senderId.Length)..]}";
 
-            var externalMid = msgObj.TryGetProperty("mid", out var midProp) ? midProp.GetString() : null;
-            var text = msgObj.TryGetProperty("text", out var textProp) ? textProp.GetString() ?? "" : "";
+            string? externalMid = null;
+            var text = "";
             string? attachmentUrl = null;
             var msgType = MessageType.Text;
 
-            if (msgObj.TryGetProperty("attachments", out var atts) && atts.ValueKind == JsonValueKind.Array && atts.GetArrayLength() > 0)
+            if (evt.EventType == "messenger.postback" && root.TryGetProperty("postback", out var postbackObj))
             {
-                var firstAtt = atts[0];
-                var attType = firstAtt.TryGetProperty("type", out var tProp) ? tProp.GetString() : "file";
-                msgType = attType == "image" ? MessageType.Image : MessageType.File;
-                if (firstAtt.TryGetProperty("payload", out var payloadProp) && payloadProp.TryGetProperty("url", out var urlProp))
-                    attachmentUrl = urlProp.GetString();
-                if (string.IsNullOrWhiteSpace(text))
-                    text = $"[{msgType} attachment]";
+                var pbPayload = postbackObj.TryGetProperty("payload", out var pbP) ? pbP.GetString() ?? "" : "";
+                var pbTitle = postbackObj.TryGetProperty("title", out var pbT) ? pbT.GetString() ?? "" : "";
+                externalMid = postbackObj.TryGetProperty("mid", out var pbMid) ? pbMid.GetString() : null;
+                text = pbPayload.StartsWith("ORDER:", StringComparison.OrdinalIgnoreCase)
+                    ? $"I want to order: {pbPayload[6..].Trim()}"
+                    : (!string.IsNullOrWhiteSpace(pbTitle) ? pbTitle : pbPayload);
+            }
+            else if (hasMessageObj)
+            {
+                externalMid = msgObj.TryGetProperty("mid", out var midProp) ? midProp.GetString() : null;
+                text = msgObj.TryGetProperty("text", out var textProp) ? textProp.GetString() ?? "" : "";
+
+                if (msgObj.TryGetProperty("attachments", out var atts) && atts.ValueKind == JsonValueKind.Array && atts.GetArrayLength() > 0)
+                {
+                    var firstAtt = atts[0];
+                    var attType = firstAtt.TryGetProperty("type", out var tProp) ? tProp.GetString() : "file";
+                    msgType = attType == "image" ? MessageType.Image : MessageType.File;
+                    if (firstAtt.TryGetProperty("payload", out var payloadProp) && payloadProp.TryGetProperty("url", out var urlProp))
+                        attachmentUrl = urlProp.GetString();
+                    if (string.IsNullOrWhiteSpace(text))
+                        text = $"[{msgType} attachment]";
+                }
             }
 
             if (string.IsNullOrWhiteSpace(text) && string.IsNullOrWhiteSpace(attachmentUrl))
@@ -265,7 +283,7 @@ public sealed class WebhookProcessorService
                         {
                             var (_, token) = await _integrations.GetChannelWithDecryptedTokenAsync(channel.Id, ct);
                             decryptedPageToken = token;
-                            var metaRes = await _meta.SendMessengerTextAsync(token, senderId, aiReply.Reply, ct);
+                            var metaRes = await _meta.SendMessengerTextAsync(token, senderId, aiReply.Reply, ct, aiReply.QuickReplies);
                             outboundMid = metaRes.ExternalMessageId;
                             deliveryStatus = metaRes.Success ? MessageDeliveryStatus.Sent : MessageDeliveryStatus.Failed;
                         }
@@ -296,6 +314,35 @@ public sealed class WebhookProcessorService
                             InboxService.ToMessageDto(aiMsg),
                             InboxService.ToListItemDto(conv, new Dictionary<Guid, string>()),
                             ct);
+
+                        // Send official Messenger Order Receipt card when create_order succeeded
+                        if (aiReply.OrderReceipt is { } receipt && decryptedPageToken is not null)
+                        {
+                            try
+                            {
+                                await _meta.SendMessengerOrderReceiptAsync(
+                                    decryptedPageToken,
+                                    senderId,
+                                    new MetaOrderReceipt(
+                                        receipt.OrderNumber,
+                                        receipt.CustomerName,
+                                        receipt.ProductName,
+                                        receipt.ProductImageUrl,
+                                        receipt.Quantity,
+                                        receipt.UnitPrice,
+                                        receipt.SubTotal,
+                                        receipt.DeliveryCharge,
+                                        receipt.TotalAmount,
+                                        receipt.PaymentMethod,
+                                        receipt.StreetAddress,
+                                        receipt.District),
+                                    ct);
+                            }
+                            catch (Exception rEx)
+                            {
+                                _logger.LogWarning(rEx, "Failed sending Messenger Order Receipt card for order {OrderNumber}", receipt.OrderNumber);
+                            }
+                        }
 
                         // Send matched product cards as a clean Messenger Carousel (Generic Template)
                         if (aiReply.Attachments is { Count: > 0 })

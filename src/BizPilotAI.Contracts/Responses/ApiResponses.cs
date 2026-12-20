@@ -112,6 +112,20 @@ public sealed record AiAgentDto(
 
 public sealed record AiAttachmentDto(string Title, string ImageUrl, string? Subtitle = null);
 
+public sealed record AiOrderReceiptDto(
+    string OrderNumber,
+    string CustomerName,
+    string ProductName,
+    string? ProductImageUrl,
+    int Quantity,
+    decimal UnitPrice,
+    decimal SubTotal,
+    decimal DeliveryCharge,
+    decimal TotalAmount,
+    string PaymentMethod,
+    string StreetAddress,
+    string District);
+
 public sealed record AiTestResponse(
     string Reply,
     bool EscalatedToHuman,
@@ -121,7 +135,9 @@ public sealed record AiTestResponse(
     string Model,
     int InputTokens,
     int OutputTokens,
-    List<AiAttachmentDto>? Attachments = null);
+    List<AiAttachmentDto>? Attachments = null,
+    List<string>? QuickReplies = null,
+    AiOrderReceiptDto? OrderReceipt = null);
 
 public sealed record KnowledgeSourceDto(
     Guid Id,
