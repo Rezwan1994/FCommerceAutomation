@@ -228,7 +228,7 @@ public static class DatabaseSeeder
                 NormalizedEmail = "OWNER@BIZPILOT.AI",
                 PasswordHash = passwordHasher.Hash("Demo@12345"),
                 IsEmailVerified = true,
-                IsPlatformSuperAdmin = true
+                IsPlatformSuperAdmin = false
             };
             db.Users.Add(owner);
 
@@ -590,6 +590,178 @@ public static class DatabaseSeeder
                 }
             }
             if (changed) await db.SaveChangesAsync(cancellationToken);
+        }
+
+        // 6. Ensure demo user is NOT Platform Super Admin, and promote rezwan.aiub10@gmail.com
+        var demoOwnerUser = await db.Users.FirstOrDefaultAsync(u => u.NormalizedEmail == "OWNER@BIZPILOT.AI", cancellationToken);
+        if (demoOwnerUser is not null && demoOwnerUser.IsPlatformSuperAdmin)
+        {
+            demoOwnerUser.IsPlatformSuperAdmin = false;
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        const string superAdminEmail = "rezwan.aiub10@gmail.com";
+        var superAdminNorm = superAdminEmail.ToUpperInvariant();
+        var superAdminUser = await db.Users.FirstOrDefaultAsync(u => u.NormalizedEmail == superAdminNorm, cancellationToken);
+        if (superAdminUser is not null)
+        {
+            if (!superAdminUser.IsPlatformSuperAdmin)
+            {
+                superAdminUser.IsPlatformSuperAdmin = true;
+                await db.SaveChangesAsync(cancellationToken);
+            }
+        }
+        else
+        {
+            var growthPlan = await db.SubscriptionPlans.FirstAsync(p => p.Name == "Growth", cancellationToken);
+            var ownerRole = existingRoles[SystemRoles.BusinessOwner];
+
+            superAdminUser = new User
+            {
+                FullName = "Rezwanul Haque",
+                Email = superAdminEmail,
+                NormalizedEmail = superAdminNorm,
+                PasswordHash = passwordHasher.Hash("Rezwan@Qai2026!"),
+                IsEmailVerified = true,
+                IsPlatformSuperAdmin = true
+            };
+            db.Users.Add(superAdminUser);
+
+            var adminTenant = new Tenant
+            {
+                Name = "QareebAI Admin Workspace",
+                Slug = "qareebai-admin",
+                BusinessType = "Software & AI Automation",
+                DefaultLanguage = "bn",
+                Currency = "BDT",
+                TimeZone = "Asia/Dhaka"
+            };
+            db.Tenants.Add(adminTenant);
+            await db.SaveChangesAsync(cancellationToken);
+
+            db.TenantMembers.Add(new TenantMember
+            {
+                TenantId = adminTenant.Id,
+                UserId = superAdminUser.Id,
+                RoleId = ownerRole.Id,
+                Status = TenantMemberStatus.Active
+            });
+            db.TenantSubscriptions.Add(new TenantSubscription
+            {
+                TenantId = adminTenant.Id,
+                SubscriptionPlanId = growthPlan.Id,
+                Status = SubscriptionStatus.Active,
+                StartDate = DateTimeOffset.UtcNow
+            });
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        // 7. Seed dedicated Meta App Review tester account (hidden from UI)
+        const string metaReviewEmail = "metareview@qareebai.com";
+        var metaReviewNorm = metaReviewEmail.ToUpperInvariant();
+        if (!await db.Users.AnyAsync(u => u.NormalizedEmail == metaReviewNorm, cancellationToken))
+        {
+            var growthPlan = await db.SubscriptionPlans.FirstAsync(p => p.Name == "Growth", cancellationToken);
+            var ownerRole = existingRoles[SystemRoles.BusinessOwner];
+
+            var reviewer = new User
+            {
+                FullName = "Meta App Reviewer",
+                Email = metaReviewEmail,
+                NormalizedEmail = metaReviewNorm,
+                PasswordHash = passwordHasher.Hash("MetaReview@2026#Qai"),
+                IsEmailVerified = true,
+                IsPlatformSuperAdmin = false
+            };
+            db.Users.Add(reviewer);
+
+            var reviewTenant = new Tenant
+            {
+                Name = "QareebAI Review Store",
+                Slug = "qareebai-review-store",
+                BusinessType = "Clothing & Fashion",
+                DefaultLanguage = "en",
+                Currency = "BDT",
+                TimeZone = "Asia/Dhaka"
+            };
+            db.Tenants.Add(reviewTenant);
+            await db.SaveChangesAsync(cancellationToken);
+
+            tenantContext.SetSystemTenantScope(reviewTenant.Id);
+
+            db.TenantMembers.Add(new TenantMember
+            {
+                TenantId = reviewTenant.Id,
+                UserId = reviewer.Id,
+                RoleId = ownerRole.Id,
+                Status = TenantMemberStatus.Active
+            });
+            db.TenantSubscriptions.Add(new TenantSubscription
+            {
+                TenantId = reviewTenant.Id,
+                SubscriptionPlanId = growthPlan.Id,
+                Status = SubscriptionStatus.Active,
+                StartDate = DateTimeOffset.UtcNow
+            });
+
+            var reviewAgent = new AiAgent
+            {
+                TenantId = reviewTenant.Id,
+                Name = "QareebAI Sales Assistant",
+                SystemPrompt = "You are a helpful sales assistant. Answer customer questions accurately using the product catalog.",
+                Language = "Both",
+                Tone = "Friendly",
+                IsEnabled = true,
+                HumanHandoffEnabled = true,
+                ConfidenceThreshold = 0.70m
+            };
+            db.AiAgents.Add(reviewAgent);
+            await db.SaveChangesAsync(cancellationToken);
+
+            foreach (var tool in new[] { "search_products", "get_product_details", "check_inventory", "create_lead", "create_order", "assign_human_agent" })
+            {
+                db.AiAgentTools.Add(new AiAgentTool
+                {
+                    TenantId = reviewTenant.Id,
+                    AiAgentId = reviewAgent.Id,
+                    ToolCode = tool,
+                    IsEnabled = true
+                });
+            }
+
+            var reviewProd = new Product
+            {
+                TenantId = reviewTenant.Id,
+                Name = "Classic Cotton Polo Shirt",
+                Description = "Breathable cotton polo shirt for everyday wear.",
+                Sku = "REV-POLO-001",
+                Price = 950m,
+                IsActive = true
+            };
+            db.Products.Add(reviewProd);
+            await db.SaveChangesAsync(cancellationToken);
+
+            var reviewVariant = new ProductVariant
+            {
+                TenantId = reviewTenant.Id,
+                ProductId = reviewProd.Id,
+                Sku = "REV-POLO-001-L-BLK",
+                Size = "L",
+                Color = "Black",
+                IsActive = true
+            };
+            db.ProductVariants.Add(reviewVariant);
+            await db.SaveChangesAsync(cancellationToken);
+
+            db.Inventories.Add(new Inventory
+            {
+                TenantId = reviewTenant.Id,
+                ProductVariantId = reviewVariant.Id,
+                AvailableQuantity = 20,
+                ReservedQuantity = 0,
+                LowStockThreshold = 5
+            });
+            await db.SaveChangesAsync(cancellationToken);
         }
 
         tenantContext.Clear();
