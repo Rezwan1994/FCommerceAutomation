@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "driver.js/dist/driver.css";
 
 @layer base {
   html {
@@ -25,4 +26,114 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 116, 139, 0.7);
+}
+
+/* Welcome onboarding modal entrance */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out;
+}
+
+/* ZiniChat-inspired Spotlight Guided Tour Popover (QareebAI Royal Blue/Cyan theme) */
+.driver-popover.bizpilot-tour-popover {
+  background-color: #ffffff;
+  color: #0f172a;
+  border-radius: 1rem;
+  padding: 1.15rem 1.25rem;
+  max-width: 350px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 20px 45px -12px rgba(11, 25, 56, 0.35), 0 4px 12px rgba(15, 23, 42, 0.08);
+  font-family: 'Inter', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+}
+
+.driver-popover.bizpilot-tour-popover .driver-popover-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #0b1938;
+  line-height: 1.35;
+  padding-right: 1.5rem;
+}
+
+.driver-popover.bizpilot-tour-popover .driver-popover-description {
+  margin-top: 0.45rem;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.driver-popover.bizpilot-tour-popover .driver-popover-close-btn {
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 26px;
+  height: 26px;
+  border-radius: 0.5rem;
+  color: #64748b;
+  font-size: 1rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.driver-popover.bizpilot-tour-popover .driver-popover-close-btn:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.driver-popover.bizpilot-tour-popover .driver-popover-footer {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f1f5f9;
+  align-items: center;
+}
+
+.driver-popover.bizpilot-tour-popover .driver-popover-progress-text {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.driver-popover.bizpilot-tour-popover .driver-popover-navigation-btns {
+  gap: 0.45rem;
+}
+
+.driver-popover.bizpilot-tour-popover .driver-popover-prev-btn {
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.65rem;
+  padding: 0.38rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-shadow: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.driver-popover.bizpilot-tour-popover .driver-popover-prev-btn:hover:not(.driver-popover-btn-disabled) {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.driver-popover.bizpilot-tour-popover .driver-popover-next-btn {
+  background: linear-gradient(90deg, #2563eb 0%, #0891b2 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 0.65rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-shadow: none;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+  transition: filter 0.15s ease;
+}
+
+.driver-popover.bizpilot-tour-popover .driver-popover-next-btn:hover {
+  filter: brightness(1.06);
 }

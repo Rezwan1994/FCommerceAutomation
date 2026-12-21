@@ -3,6 +3,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/auth/auth.service';
+import { GuidedTourService } from '../../core/services/guided-tour.service';
 import { AnalyticsOverview } from '../../core/models/api.models';
 
 @Component({
@@ -21,6 +22,13 @@ import { AnalyticsOverview } from '../../core/models/api.models';
           </p>
         </div>
         <div class="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            (click)="tour.startTour('dashboard')"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-50 via-sky-50 to-cyan-50 hover:from-amber-100/80 hover:to-cyan-100/80 border border-cyan-200/80 text-slate-800 text-sm font-semibold shadow-2xs transition cursor-pointer">
+            <span>✨</span>
+            <span>Guide Tour</span>
+          </button>
           <a routerLink="/inbox" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white text-sm font-semibold shadow-xs transition-all">
             Open Unified Inbox
           </a>
@@ -38,7 +46,7 @@ import { AnalyticsOverview } from '../../core/models/api.models';
         </div>
       } @else if (data(); as d) {
         <!-- KPI Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-tour="dashboard-kpis">
           <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md transition-shadow">
             <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Conversations</div>
             <div class="mt-2.5 flex items-baseline justify-between gap-2">
@@ -87,7 +95,7 @@ import { AnalyticsOverview } from '../../core/models/api.models';
 
         <!-- Subscription Plan Usage & Quick Modules -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs">
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs" data-tour="dashboard-plan">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
               <div>
                 <h2 class="font-bold text-slate-900">Plan Allowance — {{ d.subscription.planName }} Plan</h2>
@@ -148,7 +156,7 @@ import { AnalyticsOverview } from '../../core/models/api.models';
             </div>
           </div>
 
-          <div class="bg-gradient-to-br from-[#0B1938] via-[#102657] to-[#163B80] text-white rounded-2xl p-6 flex flex-col justify-between shadow-md">
+          <div class="bg-gradient-to-br from-[#0B1938] via-[#102657] to-[#163B80] text-white rounded-2xl p-6 flex flex-col justify-between shadow-md" data-tour="dashboard-simulator-cta">
             <div>
               <span class="text-xs font-semibold uppercase tracking-wider text-cyan-300">F-Commerce Flow</span>
               <h3 class="text-lg font-bold mt-1">Test End-to-End AI Sales</h3>
@@ -173,6 +181,7 @@ import { AnalyticsOverview } from '../../core/models/api.models';
 export class DashboardComponent implements OnInit {
   private readonly api = inject(ApiService);
   readonly auth = inject(AuthService);
+  readonly tour = inject(GuidedTourService);
 
   loading = signal(true);
   data = signal<AnalyticsOverview | null>(null);

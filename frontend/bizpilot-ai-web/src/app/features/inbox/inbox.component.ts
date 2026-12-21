@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
 import { InboxHubService } from '../../core/services/inbox-hub.service';
+import { GuidedTourService } from '../../core/services/guided-tour.service';
 import {
   ConnectedChannel,
   ConversationDetail,
@@ -23,30 +24,42 @@ import {
         <div class="p-4 border-b border-slate-200 bg-white space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h1 class="font-bold text-slate-900">Unified Inbox</h1>
-            <button
-              (click)="showSimulator.set(true)"
-              class="text-xs px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold border border-blue-200 cursor-pointer transition-colors">
-              + Simulate FB Msg
-            </button>
-          </div>
-          <input
-            [(ngModel)]="searchQuery"
-            (ngModelChange)="loadConversations()"
-            placeholder="Search customer or message..."
-            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
-          <div class="flex gap-1 text-xs">
-            @for (f of [{id: '', label: 'All'}, {id: 'mine', label: 'Assigned'}, {id: 'unassigned', label: 'Unassigned'}]; track f.id) {
+            <div class="flex items-center gap-1.5">
               <button
-                (click)="filterMode.set(f.id); loadConversations()"
-                class="flex-1 py-1.5 rounded-lg font-medium cursor-pointer transition-colors"
-                [class]="filterMode() === f.id ? 'bg-[#0B1938] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
-                {{ f.label }}
+                type="button"
+                (click)="tour.startTour('inbox')"
+                title="Guide Tour"
+                class="text-xs px-2 py-1.5 rounded-xl bg-gradient-to-r from-amber-50 to-cyan-50 hover:from-amber-100/80 hover:to-cyan-100/80 text-slate-700 font-semibold border border-cyan-200/80 cursor-pointer transition-colors">
+                ✨ Tour
               </button>
-            }
+              <button
+                (click)="showSimulator.set(true)"
+                data-tour="inbox-simulate"
+                class="text-xs px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold border border-blue-200 cursor-pointer transition-colors">
+                + Simulate FB Msg
+              </button>
+            </div>
+          </div>
+          <div class="space-y-2.5" data-tour="inbox-filters">
+            <input
+              [(ngModel)]="searchQuery"
+              (ngModelChange)="loadConversations()"
+              placeholder="Search customer or message..."
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
+            <div class="flex gap-1 text-xs">
+              @for (f of [{id: '', label: 'All'}, {id: 'mine', label: 'Assigned'}, {id: 'unassigned', label: 'Unassigned'}]; track f.id) {
+                <button
+                  (click)="filterMode.set(f.id); loadConversations()"
+                  class="flex-1 py-1.5 rounded-lg font-medium cursor-pointer transition-colors"
+                  [class]="filterMode() === f.id ? 'bg-[#0B1938] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
+                  {{ f.label }}
+                </button>
+              }
+            </div>
           </div>
         </div>
 
-        <div class="flex-1 overflow-y-auto divide-y divide-slate-200/70">
+        <div class="flex-1 overflow-y-auto divide-y divide-slate-200/70" data-tour="inbox-list">
           @for (c of conversations(); track c.id) {
             <button
               (click)="openConversation(c.id)"
@@ -80,6 +93,7 @@ import {
       <!-- CENTER PANEL: Message Thread & Composer -->
       <div
         class="flex-1 flex-col min-w-0 bg-slate-50"
+        data-tour="inbox-thread"
         [class]="mobilePanel() === 'chat' ? 'flex' : 'hidden lg:flex'">
         @if (selected(); as detail) {
           <!-- Top Bar -->
@@ -332,6 +346,7 @@ import {
 export class InboxComponent implements OnInit, OnDestroy {
   private readonly api = inject(ApiService);
   private readonly hub = inject(InboxHubService);
+  readonly tour = inject(GuidedTourService);
   private subs = new Subscription();
 
   conversations = signal<ConversationListItem[]>([]);
@@ -366,6 +381,7 @@ export class InboxComponent implements OnInit, OnDestroy {
     this.subs.add(this.hub.messageReceived$.subscribe(() => this.refreshActiveAndList()));
     this.subs.add(this.hub.messageSent$.subscribe(() => this.refreshActiveAndList()));
     this.subs.add(this.hub.aiStatusChanged$.subscribe(() => this.refreshActiveAndList()));
+    this.tour.autoStartPageTour('inbox');
   }
 
   ngOnDestroy(): void {

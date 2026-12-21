@@ -8,3 +8,11 @@ export const authGuard: CanActivateFn = () => {
   if (auth.isAuthenticated()) return true;
   return router.createUrlTree(['/login']);
 };
+
+export const superAdminGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (!auth.isAuthenticated()) return router.createUrlTree(['/login']);
+  if (auth.user()?.isPlatformSuperAdmin) return true;
+  return router.createUrlTree(['/dashboard']);
+};

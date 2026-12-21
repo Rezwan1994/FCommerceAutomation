@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { AuthService } from '../../core/auth/auth.service';
+import { GuidedTourService } from '../../core/services/guided-tour.service';
 import { ConnectedChannel, MetaPendingSelection } from '../../core/models/api.models';
 
 @Component({
@@ -12,9 +13,18 @@ import { ConnectedChannel, MetaPendingSelection } from '../../core/models/api.mo
   imports: [FormsModule, DatePipe],
   template: `
     <div class="p-4 sm:p-6 lg:p-8 w-full space-y-6">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Workspace Settings & Meta Integrations</h1>
-        <p class="text-xs sm:text-sm text-slate-500">Connect Facebook Pages securely (AES-256-GCM encrypted tokens, never exposed to frontend)</p>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Workspace Settings & Meta Integrations</h1>
+          <p class="text-xs sm:text-sm text-slate-500">Connect Facebook Pages securely (AES-256-GCM encrypted tokens, never exposed to frontend)</p>
+        </div>
+        <button
+          type="button"
+          (click)="tour.startTour('settings')"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-50 via-sky-50 to-cyan-50 hover:from-amber-100/80 hover:to-cyan-100/80 border border-cyan-200/80 text-slate-800 text-sm font-semibold shadow-2xs transition cursor-pointer">
+          <span>✨</span>
+          <span>Guide Tour</span>
+        </button>
       </div>
 
       <!-- Facebook Page Connections -->
@@ -24,7 +34,7 @@ import { ConnectedChannel, MetaPendingSelection } from '../../core/models/api.mo
             <h2 class="font-bold text-slate-900">Connected Facebook Pages</h2>
             <p class="text-xs text-slate-500">Webhook endpoint: <code class="bg-slate-100 px-1.5 py-0.5 rounded">/api/v1/webhooks/meta/messenger</code></p>
           </div>
-          <button (click)="startMetaOAuth()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white text-xs font-semibold shadow-xs cursor-pointer transition">
+          <button (click)="startMetaOAuth()" data-tour="settings-meta-oauth" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white text-xs font-semibold shadow-xs cursor-pointer transition">
             Connect via Meta OAuth
           </button>
         </div>
@@ -40,7 +50,7 @@ import { ConnectedChannel, MetaPendingSelection } from '../../core/models/api.mo
           </div>
         }
 
-        <div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+        <div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden" data-tour="settings-channels">
           @for (ch of channels(); track ch.id) {
             <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
               <div class="min-w-0">
@@ -65,7 +75,7 @@ import { ConnectedChannel, MetaPendingSelection } from '../../core/models/api.mo
         </div>
 
         <!-- Direct Page Token Connect (for dev/staging setup) -->
-        <div class="pt-4 border-t border-slate-200 space-y-3">
+        <div class="pt-4 border-t border-slate-200 space-y-3" data-tour="settings-manual">
           <div class="text-xs font-bold uppercase text-slate-500">Connect Page Manually (Dev / Sandbox Token)</div>
           @if (error()) {
             <div class="text-xs text-rose-700 bg-rose-50 p-2 rounded-lg">{{ error() }}</div>
@@ -158,6 +168,7 @@ export class SettingsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   readonly auth = inject(AuthService);
+  readonly tour = inject(GuidedTourService);
 
   channels = signal<ConnectedChannel[]>([]);
   error = signal<string | null>(null);
@@ -191,6 +202,7 @@ export class SettingsComponent implements OnInit {
       }
     });
     this.loadChannels();
+    this.tour.autoStartPageTour('settings');
   }
 
   toggleSelectedPage(pageId: string) {
