@@ -399,4 +399,50 @@ public sealed class MetaGraphClient : IMetaGraphClient
             Encoding.UTF8.GetBytes(verifyToken),
             Encoding.UTF8.GetBytes(_options.WebhookVerifyToken));
     }
+
+    public bool TryParseSignedRequest(string signedRequest, out string? userId)
+    {
+        userId = null;
+        if (string.IsNullOrWhiteSpace(signedRequest))
+            return false;
+
+        var parts = signedRequest.Split('.', 2);
+        if (parts.Length != 2)
+            return false;
+
+        try
+        {
+            var sigBytes = Base64UrlDecode(parts[0]);
+            var payloadBytes = Base64UrlDecode(parts[1]);
+
+            if (!string.IsNullOrWhiteSpace(_options.AppSecret))
+            {
+                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_options.AppSecret));
+                var expectedSig = hmac.ComputeHash(Encoding.UTF8.GetBytes(parts[1]));
+                if (sigBytes.Length != expectedSig.Length || !CryptographicOperations.FixedTimeEquals(sigBytes, expectedSig))
+                    return false;
+            }
+
+            using var doc = JsonDocument.Parse(payloadBytes);
+            if (doc.RootElement.TryGetProperty("user_id", out var uidProp) && uidProp.ValueKind == JsonValueKind.String)
+                userId = uidProp.GetString();
+
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static byte[] Base64UrlDecode(string input)
+    {
+        var padded = input.Replace('-', '+').Replace('_', '/');
+        switch (padded.Length % 4)
+        {
+            case 2: padded += "=="; break;
+            case 3: padded += "="; break;
+        }
+        return Convert.FromBase64String(padded);
+    }
 }

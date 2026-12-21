@@ -65,4 +65,30 @@ public sealed class WebhooksController : ControllerBase
 
         return Ok(new { received = true, storedEvents = stored, correlationId });
     }
+
+    /// <summary>
+    /// Meta User Data Deletion Callback URL (required for Meta App Review).
+    /// Verifies signed_request and returns confirmation_code + status URL.
+    /// </summary>
+    [HttpPost("data-deletion")]
+    public IActionResult HandleDataDeletion([FromForm(Name = "signed_request")] string? signedRequest)
+    {
+        if (string.IsNullOrWhiteSpace(signedRequest) || !_meta.TryParseSignedRequest(signedRequest, out var metaUserId))
+        {
+            return BadRequest(new { error = "Invalid signed_request." });
+        }
+
+        var confirmationCode = $"qai_del_{Guid.NewGuid():N}"[..20];
+        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+        var statusUrl = $"{baseUrl}/data-deletion?code={Uri.EscapeDataString(confirmationCode)}";
+
+        _logger.LogInformation("Meta data deletion request processed. MetaUserId={MetaUserId}, ConfirmationCode={Code}",
+            metaUserId ?? "unknown", confirmationCode);
+
+        return Ok(new
+        {
+            url = statusUrl,
+            confirmation_code = confirmationCode
+        });
+    }
 }

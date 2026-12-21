@@ -1,12 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#071126] via-[#0B1938] to-[#0E2A5C] px-4 py-8 sm:py-12">
       <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200/80 overflow-hidden">
@@ -89,6 +89,13 @@ import { AuthService } from '../../core/auth/auth.service';
               </button>
             </div>
           }
+        </div>
+        <div class="mt-4 flex items-center justify-center gap-4 text-xs text-slate-400">
+          <a routerLink="/privacy-policy" class="hover:text-white transition">Privacy Policy</a>
+          <span>·</span>
+          <a routerLink="/terms" class="hover:text-white transition">Terms of Service</a>
+          <span>·</span>
+          <a routerLink="/data-deletion" class="hover:text-white transition">Data Deletion</a>
         </div>
       </div>
     </div>

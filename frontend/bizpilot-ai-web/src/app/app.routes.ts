@@ -14,10 +14,15 @@ import { TeamComponent } from './features/team/team.component';
 import { SettingsComponent } from './features/settings/settings.component';
 import { LandingComponent } from './features/landing/landing.component';
 import { PlatformAdminComponent } from './features/admin/platform-admin.component';
+import { LegalPageComponent } from './features/legal/legal-page.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: LandingComponent },
   { path: 'login', component: LoginComponent },
+  { path: 'privacy-policy', component: LegalPageComponent, data: { page: 'privacy' } },
+  { path: 'privacy', redirectTo: 'privacy-policy', pathMatch: 'full' },
+  { path: 'terms', component: LegalPageComponent, data: { page: 'terms' } },
+  { path: 'data-deletion', component: LegalPageComponent, data: { page: 'deletion' } },
   {
     path: '',
     component: ShellComponent,

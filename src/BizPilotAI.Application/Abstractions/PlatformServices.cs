@@ -35,6 +35,7 @@ public interface IMetaGraphClient
     string ResolvePublicAssetUrl(string assetUrl);
     bool ValidateWebhookSignature(string rawPayload, string? signatureHeader);
     bool ValidateVerifyToken(string? verifyToken);
+    bool TryParseSignedRequest(string signedRequest, out string? userId);
 }
 
 public interface ISecretProtector

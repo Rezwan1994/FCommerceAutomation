@@ -410,9 +410,12 @@ const BN: Content = {
     <footer class="bg-[#060F24] text-slate-400 text-sm">
       <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 py-6 flex flex-wrap items-center justify-between gap-3">
         <span>© {{ year }} QareebAI · {{ c().footer }}</span>
-        <span class="flex gap-4">
+        <span class="flex flex-wrap gap-4">
           <a href="#features" class="hover:text-white transition">{{ c().nav.features }}</a>
           <a href="#pricing" class="hover:text-white transition">{{ c().nav.pricing }}</a>
+          <a routerLink="/privacy-policy" class="hover:text-white transition">Privacy Policy</a>
+          <a routerLink="/terms" class="hover:text-white transition">Terms</a>
+          <a routerLink="/data-deletion" class="hover:text-white transition">Data Deletion</a>
           <a routerLink="/login" class="hover:text-white transition">{{ c().nav.signIn }}</a>
         </span>
       </div>
