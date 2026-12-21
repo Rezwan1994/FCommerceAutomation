@@ -1,7 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { tap } from 'rxjs/operators';
+import { Observable, throwError } from 'rxjs';
+import { catchError, finalize, shareReplay, tap } from 'rxjs/operators';
 import { AuthResponse } from '../models/api.models';
 
 const SESSION_KEY = 'bizpilot_session';
@@ -12,6 +13,7 @@ export class AuthService {
   private readonly router = inject(Router);
 
   private readonly _session = signal<AuthResponse | null>(this.loadSession());
+  private refreshInFlight$: Observable<AuthResponse> | null = null;
 
   readonly session = this._session.asReadonly();
   readonly isAuthenticated = computed(() => !!this._session()?.accessToken);
@@ -21,6 +23,10 @@ export class AuthService {
 
   get accessToken(): string | null {
     return this._session()?.accessToken ?? null;
+  }
+
+  get refreshToken(): string | null {
+    return this._session()?.refreshToken ?? null;
   }
 
   hasPermission(code: string): boolean {
@@ -43,6 +49,37 @@ export class AuthService {
     );
   }
 
+  refreshAccessToken(): Observable<AuthResponse> {
+    if (this.refreshInFlight$) {
+      return this.refreshInFlight$;
+    }
+
+    const current = this._session();
+    if (!current?.refreshToken) {
+      this.logout();
+      return throwError(() => new Error('No refresh token available'));
+    }
+
+    this.refreshInFlight$ = this.http
+      .post<AuthResponse>('/api/v1/auth/refresh', {
+        refreshToken: current.refreshToken,
+        workspaceId: current.activeWorkspace?.id ?? null
+      })
+      .pipe(
+        tap((res) => this.saveSession(res)),
+        catchError((err) => {
+          this.logout();
+          return throwError(() => err);
+        }),
+        finalize(() => {
+          this.refreshInFlight$ = null;
+        }),
+        shareReplay(1)
+      );
+
+    return this.refreshInFlight$;
+  }
+
   switchWorkspace(workspaceId: string) {
     return this.http.post<AuthResponse>(`/api/v1/auth/switch-workspace/${workspaceId}`, {}).pipe(
       tap((res) => this.saveSession(res))
@@ -51,19 +88,28 @@ export class AuthService {
 
   logout() {
     this._session.set(null);
+    this.refreshInFlight$ = null;
+    localStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_KEY);
     this.router.navigate(['/login']);
   }
 
   private saveSession(res: AuthResponse) {
     this._session.set(res);
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(res));
+    localStorage.setItem(SESSION_KEY, JSON.stringify(res));
+    sessionStorage.removeItem(SESSION_KEY);
   }
 
   private loadSession(): AuthResponse | null {
     try {
-      const raw = sessionStorage.getItem(SESSION_KEY);
-      return raw ? (JSON.parse(raw) as AuthResponse) : null;
+      const raw = localStorage.getItem(SESSION_KEY) ?? sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as AuthResponse;
+      if (!localStorage.getItem(SESSION_KEY)) {
+        localStorage.setItem(SESSION_KEY, raw);
+        sessionStorage.removeItem(SESSION_KEY);
+      }
+      return parsed;
     } catch {
       return null;
     }

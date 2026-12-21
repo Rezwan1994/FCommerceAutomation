@@ -30,6 +30,7 @@
     "@angular/router": "^20.3.0",
     "@microsoft/signalr": "^11.0.0",
     "@tailwindcss/postcss": "^4.3.5",
+    "driver.js": "^1.14.0",
     "postcss": "^8.5.35",
     "rxjs": "~7.8.0",
     "tailwindcss": "^4.3.5",

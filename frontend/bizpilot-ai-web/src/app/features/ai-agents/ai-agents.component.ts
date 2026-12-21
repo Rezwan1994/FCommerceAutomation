@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
+import { GuidedTourService } from '../../core/services/guided-tour.service';
 import { AiAgent, AiTestResponse, KnowledgeSource } from '../../core/models/api.models';
 
 @Component({
@@ -14,11 +15,18 @@ import { AiAgent, AiTestResponse, KnowledgeSource } from '../../core/models/api.
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">AI Customer Agent & Knowledge Base</h1>
           <p class="text-sm text-slate-500">Powered by Azure OpenAI <code class="text-blue-700 font-semibold">gpt-5-mini</code> with controlled live business tools</p>
         </div>
+        <button
+          type="button"
+          (click)="tour.startTour('ai-agents')"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-50 via-sky-50 to-cyan-50 hover:from-amber-100/80 hover:to-cyan-100/80 border border-cyan-200/80 text-slate-800 text-sm font-semibold shadow-2xs transition cursor-pointer">
+          <span>✨</span>
+          <span>Guide Tour</span>
+        </button>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Agent Config -->
-        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-xs">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-xs" data-tour="ai-agent-config">
           <div class="flex items-center justify-between">
             <h2 class="font-bold text-slate-900">Agent Configuration</h2>
             @if (savedBanner()) {
@@ -55,7 +63,7 @@ import { AiAgent, AiTestResponse, KnowledgeSource } from '../../core/models/api.
                 class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
             </div>
 
-            <div>
+            <div data-tour="ai-agent-tools">
               <label class="text-xs font-semibold text-slate-700 block mb-2">Authorized Business Tools</label>
               <div class="flex flex-wrap gap-2">
                 @for (tool of allTools; track tool) {
@@ -68,7 +76,7 @@ import { AiAgent, AiTestResponse, KnowledgeSource } from '../../core/models/api.
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2" data-tour="ai-agent-save">
               <div class="flex flex-wrap items-center gap-5 text-sm">
                 <label class="inline-flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" [(ngModel)]="a.isEnabled" class="accent-blue-600" />
@@ -87,7 +95,7 @@ import { AiAgent, AiTestResponse, KnowledgeSource } from '../../core/models/api.
         </div>
 
         <!-- Live Test Sandbox -->
-        <div class="bg-gradient-to-br from-[#0B1938] to-[#112554] text-white rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4 shadow-md">
+        <div class="bg-gradient-to-br from-[#0B1938] to-[#112554] text-white rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4 shadow-md" data-tour="ai-agent-sandbox">
           <div class="space-y-3">
             <h2 class="font-bold text-white flex items-center gap-2">
               <span>🧪 Test AI Agent</span>
@@ -141,7 +149,7 @@ import { AiAgent, AiTestResponse, KnowledgeSource } from '../../core/models/api.
       </div>
 
       <!-- Knowledge Base Section -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-xs">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-xs" data-tour="ai-agent-kb">
         <h2 class="font-bold text-slate-900">Knowledge Base (FAQs, Policies & Store Info)</h2>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="space-y-3">
@@ -178,6 +186,7 @@ import { AiAgent, AiTestResponse, KnowledgeSource } from '../../core/models/api.
 })
 export class AiAgentsComponent implements OnInit {
   private readonly api = inject(ApiService);
+  readonly tour = inject(GuidedTourService);
 
   agent = signal<AiAgent | null>(null);
   sources = signal<KnowledgeSource[]>([]);
@@ -204,6 +213,7 @@ export class AiAgentsComponent implements OnInit {
   ngOnInit(): void {
     this.api.getAiAgents().subscribe((list) => {
       if (list.length > 0) this.agent.set({ ...list[0], enabledTools: [...list[0].enabledTools] });
+      this.tour.autoStartPageTour('ai-agents');
     });
     this.loadKnowledge();
   }
