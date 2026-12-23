@@ -156,7 +156,7 @@ public sealed class BizPilotApiIntegrationTests : IClassFixture<BizPilotWebAppFa
         Assert.Equal(HttpStatusCode.Forbidden, forbiddenRes.StatusCode);
 
         // 3. Login as seeded Platform Super Admin -> can update plan price and suspend tenant
-        var adminLogin = await _client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest("owner@bizpilot.ai", "Demo@12345"));
+        var adminLogin = await _client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest("rezwan.aiub10@gmail.com", "Rezwan@Qai2026!"));
         Assert.Equal(HttpStatusCode.OK, adminLogin.StatusCode);
         var adminAuth = (await adminLogin.Content.ReadFromJsonAsync<AuthResponse>())!;
 
