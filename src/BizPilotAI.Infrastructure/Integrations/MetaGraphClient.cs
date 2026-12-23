@@ -400,6 +400,47 @@ public sealed class MetaGraphClient : IMetaGraphClient
             Encoding.UTF8.GetBytes(_options.WebhookVerifyToken));
     }
 
+    public async Task<string?> GetMessengerUserNameAsync(string pageAccessToken, string senderExternalId, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(pageAccessToken) ||
+            string.IsNullOrWhiteSpace(senderExternalId) ||
+            pageAccessToken.StartsWith("DEMO_", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        try
+        {
+            var url = $"https://graph.facebook.com/{_options.GraphApiVersion}/{Uri.EscapeDataString(senderExternalId)}" +
+                      $"?fields=name,first_name,last_name&access_token={Uri.EscapeDataString(pageAccessToken)}";
+            using var response = await _http.GetAsync(url, ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogDebug("Meta User Profile lookup returned {Status} for {SenderId}", (int)response.StatusCode, senderExternalId);
+                return null;
+            }
+
+            using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+            var root = doc.RootElement;
+
+            if (root.TryGetProperty("name", out var nameProp) && nameProp.ValueKind == JsonValueKind.String)
+            {
+                var full = nameProp.GetString()?.Trim();
+                if (!string.IsNullOrWhiteSpace(full)) return full;
+            }
+
+            var first = root.TryGetProperty("first_name", out var fp) && fp.ValueKind == JsonValueKind.String ? fp.GetString()?.Trim() : null;
+            var last = root.TryGetProperty("last_name", out var lp) && lp.ValueKind == JsonValueKind.String ? lp.GetString()?.Trim() : null;
+            var combined = string.Join(" ", new[] { first, last }.Where(s => !string.IsNullOrWhiteSpace(s)));
+            return string.IsNullOrWhiteSpace(combined) ? null : combined;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Failed resolving Meta user profile name for {SenderId}", senderExternalId);
+            return null;
+        }
+    }
+
     public bool TryParseSignedRequest(string signedRequest, out string? userId)
     {
         userId = null;

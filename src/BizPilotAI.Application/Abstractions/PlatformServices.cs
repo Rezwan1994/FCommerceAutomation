@@ -31,6 +31,7 @@ public interface IMetaGraphClient
     Task<MetaSendResult> SendMessengerImageAsync(string pageAccessToken, string recipientExternalId, string imageUrl, CancellationToken cancellationToken = default);
     Task<MetaSendResult> SendMessengerCarouselAsync(string pageAccessToken, string recipientExternalId, List<MetaCarouselCard> cards, CancellationToken cancellationToken = default);
     Task<MetaSendResult> SendMessengerOrderReceiptAsync(string pageAccessToken, string recipientExternalId, MetaOrderReceipt receipt, CancellationToken cancellationToken = default);
+    Task<string?> GetMessengerUserNameAsync(string pageAccessToken, string senderExternalId, CancellationToken cancellationToken = default);
     Task<MetaPublishResult> PublishPagePostAsync(string pageId, string pageAccessToken, string message, string? imageUrl, CancellationToken cancellationToken = default);
     string ResolvePublicAssetUrl(string assetUrl);
     bool ValidateWebhookSignature(string rawPayload, string? signatureHeader);

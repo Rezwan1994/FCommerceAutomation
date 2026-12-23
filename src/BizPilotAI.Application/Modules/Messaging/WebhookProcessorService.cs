@@ -192,6 +192,18 @@ public sealed class WebhookProcessorService
             Customer customer;
             if (identity is null)
             {
+                if (!root.GetProperty("sender").TryGetProperty("name", out _))
+                {
+                    try
+                    {
+                        var (_, pageToken) = await _integrations.GetChannelWithDecryptedTokenAsync(channel.Id, ct);
+                        var resolvedName = await _meta.GetMessengerUserNameAsync(pageToken, senderId, ct);
+                        if (!string.IsNullOrWhiteSpace(resolvedName))
+                            senderName = resolvedName;
+                    }
+                    catch { /* fallback to Messenger User XXXX */ }
+                }
+
                 customer = new Customer
                 {
                     TenantId = evt.TenantId.Value,
@@ -211,6 +223,17 @@ public sealed class WebhookProcessorService
             else
             {
                 customer = identity.Customer;
+                if (customer.DisplayName.StartsWith("Messenger User ", StringComparison.OrdinalIgnoreCase))
+                {
+                    try
+                    {
+                        var (_, pageToken) = await _integrations.GetChannelWithDecryptedTokenAsync(channel.Id, ct);
+                        var resolvedName = await _meta.GetMessengerUserNameAsync(pageToken, senderId, ct);
+                        if (!string.IsNullOrWhiteSpace(resolvedName))
+                            customer.DisplayName = resolvedName;
+                    }
+                    catch { /* keep existing display name */ }
+                }
             }
 
             // Resolve or create Conversation
